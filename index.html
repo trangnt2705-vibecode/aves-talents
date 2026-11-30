@@ -43,6 +43,7 @@ main{max-width:1320px;margin:0 auto}
 .big .card b{display:block;font:700 clamp(34px,4vw,46px)/1 "Space Grotesk",sans-serif;margin:6px 0 4px;font-variant-numeric:tabular-nums}
 .big .card span{color:var(--mute);font-size:13px}.big .card .lbl{font-weight:600;color:var(--ink);font-size:14px}
 .big .card.hl{background:var(--navy);color:#fff;border-color:var(--navy)}.big .card.hl b{color:var(--lime)}.big .card.hl .lbl{color:#fff}.big .card.hl span{color:#aab0c8}
+.sumline{display:flex;flex-wrap:wrap;gap:8px 28px;margin:4px 0 12px}.sumline div{font-size:13px;color:var(--mute)}.sumline b{display:block;font:700 28px/1.1 "Space Grotesk",sans-serif;color:var(--ink)}
 .cols{display:flex;align-items:flex-end;gap:10px;height:180px;padding-top:22px}
 .cols .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12.5px;color:var(--mute);gap:4px}
 .cols .c i{display:block;width:100%;max-width:56px;background:var(--sky);border-radius:6px 6px 0 0;min-height:2px}.cols .c.now i{background:var(--lime);outline:2px solid var(--navy)}
@@ -114,12 +115,14 @@ ul.w{margin:6px 0;padding-left:20px;font-size:13px;color:var(--mute)}
   <div class="seg" id="viewSeg" role="tablist"><button type="button" data-view="ceo">Góc nhìn CEO</button><button type="button" data-view="hrm">Góc nhìn HRM</button></div>
   <div class="grid" id="ceoView" hidden>
    <div class="big" id="ceoBig"></div>
+   <div class="card wide"><h2 class="curT"></h2><div class="sumline curS"></div><div class="scroll"><table class="stack curTbl"></table></div><p class="note">Định biên mở: số cần tuyển của các vị trí chưa hoàn thành (đang mở, chưa đủ người), kể cả vị trí mở từ các tháng trước. Đã offer: số ứng viên đã được gửi thư mời hoặc đã nhận việc, không tính người từ chối hoặc rút. Tỷ lệ offer = Đã offer / Định biên mở.</p></div>
    <div class="card"><h2>Lấp đầy 6 tháng gần nhất</h2><div class="cols" id="ceoTrend"></div><p class="note">Tỷ lệ lấp đầy cuối mỗi tháng (onboard luỹ tiến / headcount đang mở) · số người onboard trong tháng.</p></div>
    <div class="card"><h2>Lấp đầy theo khối</h2><div id="bykhoiC"></div></div>
    <div class="card"><h2>Chờ CEO xử lý</h2><div class="scroll"><table class="stack" id="ceoWait"></table></div></div>
    <div class="card wide"><h2>Vị trí cần chú ý</h2><div class="scroll"><table class="stack" id="ceoPos"></table></div><p class="note">Vị trí đang tuyển quá 30 ngày làm việc, đã quá ngày cần người, hoặc ưu tiên P0 mà chưa đủ người.</p></div>
   </div>
   <div class="grid" id="hrmView">
+   <div class="card wide"><h2 class="curT"></h2><div class="sumline curS"></div><div class="scroll"><table class="stack curTbl"></table></div><p class="note">Định biên mở: số cần tuyển của các vị trí chưa hoàn thành (đang mở, chưa đủ người), kể cả vị trí mở từ các tháng trước. Đã offer: số ứng viên đã được gửi thư mời hoặc đã nhận việc, không tính người từ chối hoặc rút. Tỷ lệ offer = Đã offer / Định biên mở.</p></div>
    <div class="card funnel"><h2>Phễu xử lý CV</h2><div id="funnel"></div><p class="note">Tính từ bước HR phỏng vấn vì app chỉ chứa các CV HR đã xử lý, không phải toàn bộ CV nhận được. Một hồ sơ được tính là đã qua một mốc khi mốc đó hoặc mốc sau đã có ngày.</p></div>
    <div class="card"><h2>Điểm nghẽn: ai đang giữ hồ sơ</h2><div class="scroll"><table id="bottle"></table></div><p class="note">Số ngày chờ tính bằng ngày làm việc từ mốc cập nhật gần nhất.</p></div>
    <div class="card"><h2>Lấp đầy theo khối</h2><div id="bykhoi"></div></div>
@@ -159,7 +162,7 @@ ul.w{margin:6px 0;padding-left:20px;font-size:13px;color:var(--mute)}
   <div class="card"><div class="scroll"><table class="stack" id="cands"></table></div></div>
  </section>
  <section id="v-bang-khau" hidden>
-  <p class="note">Kéo thẻ sang cột bên phải (hoặc bấm nút trên thẻ) để ghi nhận khâu đã xong hôm nay. Bấm vào thẻ để mở hồ sơ. Hồ sơ đã nhận việc hoặc đã đóng không hiện ở đây.</p>
+  <p class="note">Kéo thẻ sang cột bất kỳ (tiến hoặc lùi) hoặc bấm "Chuyển khâu" để chọn khâu và ngày. Bấm vào thẻ để mở hồ sơ. Hồ sơ đã nhận việc hoặc đã đóng không hiện ở đây.</p>
   <div class="board" id="board"></div>
  </section>
  <section id="v-vi-tri" hidden>
@@ -196,6 +199,7 @@ ul.w{margin:6px 0;padding-left:20px;font-size:13px;color:var(--mute)}
  <div id="oauthBtns" style="display:grid;gap:10px;margin-top:18px"></div>
  <form id="loginForm"><label class="note" for="loginEmail">Hoặc nhận link đăng nhập qua email</label><input id="loginEmail" type="email" required placeholder="ten@aves.tech" autocomplete="email"><input id="loginPass" type="password" placeholder="Mật khẩu (bỏ trống để nhận link qua email)" autocomplete="current-password"><button class="pri" type="submit" id="loginBtn">Gửi link đăng nhập</button></form>
 </div></div>
+<dialog id="mvDlg" style="width:min(460px,96vw)"><form class="dlg" id="mvForm" method="dialog"></form></dialog>
 <dialog id="dlg"><form class="dlg" id="dlgForm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
@@ -239,6 +243,15 @@ function renderCeo(E,PE,KR,need,hired,up,today){
  const pipe=p=>{const m=E.filter(x=>x.viTri===p.ten&&!['xong','dong'].includes(x.e.stage));if(!m.length)return '<span class="tag late">Chưa có ứng viên</span>';const g={};m.forEach(x=>g[x.e.owner]=(g[x.e.owner]||0)+1);return m.length+' hồ sơ: '+Object.entries(g).map(([o,n])=>`${n} ở ${o}`).join(', ')};
  $('#ceoPos').innerHTML=A.length?'<thead><tr><th>Vị trí</th><th>Khối</th><th>Ưu tiên</th><th class="num">Có / cần</th><th class="num">Đã mở</th><th>Cần người từ</th><th>Ứng viên đang có</th></tr></thead><tbody>'+A.map(p=>`<tr class="click" data-pid="${p.id}"><td>${esc(p.ten)}</td><td>${esc(p.khoi)}</td><td>${p.uuTien?`<span class="tag ${/^P0/.test(p.uuTien)?'p0':''}">${esc(p.uuTien)}</span>`:''}</td><td class="num">${p.e.hired+p.e.upcoming}/${p.e.need}</td><td class="num">${p.e.days??''} ngày</td><td>${p.ngayCanNhan?fmt(p.ngayCanNhan)+(p.ngayCanNhan<today?' <span class="tag late">quá hạn</span>':''):''}</td><td>${pipe(p)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty" data-l="">Không có vị trí nào cần chú ý.</td></tr></tbody>';
 }
+function renderCur(E,PE,today){
+ const ym=today.slice(0,7),J=PE.filter(p=>['Open','Delayed'].includes(p.e.status));
+ const R=J.map(p=>{const od=x=>x.dates&&(x.dates.guiThu||x.dates.uvPhanHoi||x.dates.nhanViec)||(x.ketQua==='Offer accepted'?'0000':'');const m=E.filter(x=>x.viTri===p.ten&&od(x)&&!['Offer declined','Withdrawn'].includes(x.ketQua));return {p,need:p.e.need,off:m.length,offM:m.filter(x=>od(x).slice(0,7)===ym).length}}).sort((a,b)=>(a.off/(a.need||1))-(b.off/(b.need||1))||b.need-a.need);
+ const tn=R.reduce((s,r)=>s+r.need,0),to=R.reduce((s,r)=>s+r.off,0),tm=R.reduce((s,r)=>s+r.offM,0);
+ document.querySelectorAll('.curT').forEach(el=>el.textContent=`Tháng ${+ym.slice(5)}/${ym.slice(0,4)}: định biên và offer`);
+ document.querySelectorAll('.curS').forEach(el=>el.innerHTML=`<div><b>${tn}</b>Định biên mở · ${R.length} vị trí</div><div><b>${to}</b>Đã offer</div><div><b>${tm}</b>Offer trong tháng</div><div><b>${pct(to,tn)||'–'}</b>Tỷ lệ offer</div>`);
+ const html=R.length?'<thead><tr><th>Vị trí</th><th>Khối</th><th class="num">Định biên mở</th><th class="num">Đã offer</th><th class="num">Offer trong tháng</th><th class="num">Tỷ lệ offer</th></tr></thead><tbody>'+R.map(r=>`<tr class="click" data-pid="${r.p.id}"><td>${esc(r.p.ten)}</td><td>${esc(r.p.khoi)}</td><td class="num">${r.need}</td><td class="num">${r.off}</td><td class="num">${r.offM}</td><td class="num">${pct(r.off,r.need)||'0%'}</td></tr>`).join('')+`</tbody><tfoot><tr><th>Tổng</th><th></th><th class="num">${tn}</th><th class="num">${to}</th><th class="num">${tm}</th><th class="num">${pct(to,tn)||'–'}</th></tr></tfoot>`:'<tbody><tr><td class="empty" data-l="">Không có vị trí nào đang mở.</td></tr></tbody>';
+ document.querySelectorAll('.curTbl').forEach(el=>el.innerHTML=html);
+}
 function setView(v){v=v==='ceo'?'ceo':'hrm';try{localStorage.setItem('aves-view',v)}catch(e){}$('#ceoView').hidden=v!=='ceo';$('#hrmView').hidden=v==='ceo';document.querySelectorAll('#viewSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.view===v);b.setAttribute('aria-selected',b.dataset.view===v)})}
 $('#viewSeg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)});
 setView((()=>{try{return localStorage.getItem('aves-view')}catch(e){return null}})()||'hrm');
@@ -278,7 +291,7 @@ function renderAll(){
  const RS={};E.filter(x=>CLOSED.includes(x.ketQua)).forEach(x=>{const k=x.lyDoLoai||'Chưa ghi lý do';RS[k]=(RS[k]||0)+1});
  const RR=Object.entries(RS).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v]);
  $('#reasons').innerHTML=bars(RR,Math.max(...RR.map(r=>r[1]),1))+(RS['Chưa ghi lý do']?'<p class="note">Ghi lý do khi đóng hồ sơ để biết vì sao mất ứng viên.</p>':'');
- renderCeo(E,PE,KR,need,hired,up,today);
+ renderCeo(E,PE,KR,need,hired,up,today);renderCur(E,PE,today);
  // khẩn
  const U=E.filter(x=>x.e.status==='Overdue'||x.e.status==='Due today').sort((a,b)=>(b.e.wait-b.e.commit)-(a.e.wait-a.e.commit));
  $('#urgent').innerHTML=U.length?'<thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Khâu hiện tại</th><th>Đang chờ</th><th class="num">Chờ / cam kết</th><th>Tình trạng</th></tr></thead><tbody>'+U.map(x=>`<tr class="click" data-id="${x.id}"><td>${esc(x.ten||'(chưa có tên)')}</td><td>${esc(x.viTri)}</td><td>${esc(x.e.stageName)}</td><td>${x.e.owner}</td><td class="num">${x.e.wait} / ${x.e.commit} ngày</td><td>${tagStatus(x.e.status)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty" data-l="">Không có hồ sơ nào trễ hoặc sắp trễ.</td></tr></tbody>';
@@ -304,14 +317,37 @@ function filtered(E){
 function renderBoard(E){
  const R=filtered(E||enriched()),cols=STAGES.filter(s=>!['xong','dong'].includes(s.k));
  $('#board').innerHTML=cols.map((s,i)=>{const m=R.filter(x=>x.e.stage===s.k).sort((a,b)=>(b.e.wait??-1)-(a.e.wait??-1));const nx=STAGES[STAGES.indexOf(s)+1];
-  return `<div class="col" data-stage="${s.k}"><h3>${s.name}</h3><p class="note">${s.owner} · ${slaOf(SLA,s.k).days} ngày · ${m.length} hồ sơ</p>${m.map(x=>`<div class="kc ${x.e.status==='Overdue'?'late':x.e.status==='Due today'?'soon':''}" draggable="true" data-id="${x.id}" tabindex="0"><b>${esc(x.ten||'(chưa có tên)')}</b><span class="note">${esc(x.viTri)}</span><div class="row"><span>${x.e.wait!=null?x.e.wait+'/'+x.e.commit+' ngày '+tagStatus(x.e.status):''}${x.w.length?' <span class="tag chk">Cần kiểm tra</span>':''}</span><button type="button" data-next="${x.id}" title="Ghi nhận xong khâu này hôm nay">${nx.k==='xong'?'Đã nhận việc':'Xong ›'}</button></div></div>`).join('')}</div>`}).join('');
+  return `<div class="col" data-stage="${s.k}"><h3>${s.name}</h3><p class="note">${s.owner} · ${slaOf(SLA,s.k).days} ngày · ${m.length} hồ sơ</p>${m.map(x=>`<div class="kc ${x.e.status==='Overdue'?'late':x.e.status==='Due today'?'soon':''}" draggable="true" data-id="${x.id}" tabindex="0"><b>${esc(x.ten||'(chưa có tên)')}</b><span class="note">${esc(x.viTri)}</span><div class="row"><span>${x.e.wait!=null?x.e.wait+'/'+x.e.commit+' ngày '+tagStatus(x.e.status):''}${x.w.length?' <span class="tag chk">Cần kiểm tra</span>':''}</span><button type="button" data-next="${x.id}" title="Chuyển sang khâu bất kỳ và chọn ngày">Chuyển khâu ›</button></div></div>`).join('')}</div>`}).join('');
 }
-async function moveTo(id,target){
- const c=C.find(x=>x.id===id);if(!c)return;const cur=evalCand(c,SLA,T()).stage,order=STAGES.map(s=>s.k);
- if(order.indexOf(target)<=order.indexOf(cur)){toast('Chỉ kéo được sang khâu sau. Muốn lùi khâu thì mở hồ sơ để sửa ngày.');return}
- const f=DATES.find(x=>x.next===target);if(!f)return;
- const dates={...(c.dates||{}),[f.k]:T()};
- if(await write(()=>db.collection('candidates').doc(id).update({dates,capNhat:new Date().toISOString()})))toast(`${c.ten||'Hồ sơ'}: ghi nhận ${f.label} hôm nay`);
+/* Chuyển khâu bất kỳ (tiến hoặc lùi) và chọn ngày */
+function moveTo(id,target){
+ const c=C.find(x=>x.id===id);if(!c)return;const e=evalCand(c,SLA,T());const order=STAGES.map(s=>s.k);
+ if(!target){const i=order.indexOf(e.stage);target=order[Math.min(i+1,order.length-2)]}
+ const form=$('#mvForm');
+ form.innerHTML=`<h2>Chuyển khâu</h2><p class="note">${esc(c.ten||'(chưa có tên)')} · ${esc(c.viTri)}<br>Đang ở: <b>${esc(e.stageName)}</b></p>
+ <div class="form" style="margin-top:12px">
+  <label class="full">Chuyển sang khâu<select name="to">${STAGES.map(s=>`<option value="${s.k}" ${s.k===target?'selected':''} ${s.k===e.stage?'disabled':''}>${esc(s.name)}${s.k===e.stage?' (hiện tại)':''}</option>`).join('')}</select></label>
+  <label class="full" id="mvDateL"><span id="mvDateT"></span><input type="date" name="d" value="${T()}" required></label>
+  <label id="mvResL">Kết quả<select name="kq">${opt(CLOSED,'Rejected')}</select></label>
+  <label id="mvWhyL">Lý do<select name="why"><option value=""></option>${opt(REASONS,'')}</select></label>
+  <p class="note full" id="mvHint"></p>
+ </div>
+ <div class="acts"><span class="sp"></span><button type="button" id="mvCancel">Huỷ</button><button class="pri" type="submit">Chuyển</button></div>`;
+ const sel=form.querySelector('[name=to]');
+ const upd=()=>{const t=sel.value,isClose=t==='dong',f=DATES.find(x=>x.next===t);const back=order.indexOf(t)<order.indexOf(e.stage)&&!isClose;
+  form.querySelector('#mvDateL').hidden=isClose;form.querySelector('[name=d]').required=!isClose;form.querySelector('#mvResL').hidden=!isClose;form.querySelector('#mvWhyL').hidden=!isClose;
+  form.querySelector('#mvDateT').textContent=f?`Ngày ${f.label.replace(/^Ngày /,'').toLowerCase()}`:'Ngày';
+  if(f&&c.dates&&c.dates[f.k])form.querySelector('[name=d]').value=c.dates[f.k];else form.querySelector('[name=d]').value=T();
+  form.querySelector('#mvHint').textContent=isClose?'Hồ sơ sẽ được đóng, các mốc ngày giữ nguyên.':back?'Lùi khâu: các mốc ngày sau khâu này sẽ được xoá.':'Các mốc bỏ qua ở giữa sẽ để trống, có thể bổ sung sau trong hồ sơ.'};
+ sel.onchange=upd;upd();
+ form.querySelector('#mvCancel').onclick=()=>$('#mvDlg').close();
+ form.onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(form),t=fd.get('to');let data;
+  if(t==='dong'){data={ketQua:fd.get('kq'),lyDoLoai:fd.get('why')||''}}
+  else{const f=DATES.find(x=>x.next===t);if(!f)return;const ix=DATES.indexOf(f);const dates={...(c.dates||{})};
+   DATES.forEach((x,i)=>{if(i>ix)delete dates[x.k]});dates[f.k]=fd.get('d');data={dates};if(CLOSED.includes(c.ketQua))data.ketQua='In progress';if(t==='xong')data.ketQua='Offer accepted'}
+  data.capNhat=new Date().toISOString();
+  if(await write(()=>db.collection('candidates').doc(id).update(data))){$('#mvDlg').close();toast(`${c.ten||'Hồ sơ'}: đã chuyển sang ${STAGES.find(x=>x.k===t).name}`)}};
+ $('#mvDlg').showModal();
 }
 function renderHR(E){
  const posNames=[...new Set(P.map(p=>p.ten).filter(Boolean))].sort();
@@ -380,14 +416,14 @@ function openCand(id){
  <h3 style="margin-top:18px">Các mốc ngày</h3><p class="note">Chỉ cần điền ngày, khâu hiện tại và tình trạng tự tính.</p>
  <div class="steps">${DATES.map(f=>`<label class="${d[f.k]?'has':''}">${f.label}<input type="date" name="d_${f.k}" value="${d[f.k]||''}"></label>`).join('')}</div>
  <div class="form"><label class="full">Ghi chú, lý do<textarea name="ghiChu">${esc(c.ghiChu)}</textarea></label></div>
- <div class="acts">${id?'<button type="button" class="danger" id="del">Xoá</button>':''}<span class="sp"></span>${id&&!['xong','dong'].includes(e.stage)?'<button type="button" id="nextStep">Xong khâu này hôm nay</button>':''}<button type="button" id="cancel">Đóng</button><button class="pri" id="save" type="submit">Lưu</button></div>`;
+ <div class="acts">${id?'<button type="button" class="danger" id="del">Xoá</button>':''}<span class="sp"></span>${id?'<button type="button" id="nextStep">Chuyển khâu…</button>':''}<button type="button" id="cancel">Đóng</button><button class="pri" id="save" type="submit">Lưu</button></div>`;
  form.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(form);const dates={};DATES.forEach(x=>{const v=f.get('d_'+x.k);if(v)dates[x.k]=v});
   const data={viTri:f.get('viTri'),ten:f.get('ten').trim(),nguon:f.get('nguon'),ketQua:f.get('ketQua'),lyDoLoai:f.get('lyDoLoai')||'',lienHe:(f.get('lienHe')||'').trim(),linkCV:(f.get('linkCV')||'').trim(),ghiChu:f.get('ghiChu').trim(),dates,capNhat:new Date().toISOString()};
   if(CLOSED.includes(data.ketQua)){data.loaiTai=(c.ketQua===data.ketQua&&c.loaiTai)||evalCand({...data,ketQua:''},SLA,T()).stageName}else data.loaiTai='';
   const w=checkCand({...data,id},C,T(),P),sv=form.querySelector('#save');
   if(w.length&&sv.dataset.ok!==JSON.stringify(w)){let b=form.querySelector('.warnbox');if(!b){b=document.createElement('div');b.className='warnbox';form.querySelector('.acts').before(b)}b.innerHTML='<b>Kiểm tra lại trước khi lưu:</b><ul>'+w.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';sv.dataset.ok=JSON.stringify(w);sv.textContent='Vẫn lưu';b.scrollIntoView({block:'nearest'});return}
   if(await write(()=>db.collection('candidates').doc(id||undefined).set(data))){dlg.close();toast('Đã lưu hồ sơ')}};
- const nx=form.querySelector('#nextStep');if(nx)nx.onclick=()=>{const order=DATES.map(x=>x.k);const map={loc:'hrLoc',gui:'guiCM',duyet:'cmDuyet',pv:'pvCM',kq:'kqPV',dx:'deXuat',ceo:'duyetOffer',thu:'guiThu',ph:'uvPhanHoi',cho:'nhanViec'};const k=map[e.stage];const inp=form.querySelector(`[name=d_${k}]`);if(inp){inp.value=T();inp.parentElement.classList.add('has');inp.focus();toast('Đã điền ngày hôm nay, bấm Lưu để ghi lại')}};
+ const nx=form.querySelector('#nextStep');if(nx)nx.onclick=()=>{$('#dlg').close();moveTo(id)};
  bindCommon(id?()=>db.collection('candidates').doc(id).delete():null);dlg.showModal();
 }
 function openPos(id){
@@ -467,7 +503,7 @@ bd.addEventListener('dragstart',ev=>{const k=ev.target.closest('.kc');if(k){ev.d
 bd.addEventListener('dragover',ev=>{const c=ev.target.closest('.col');if(c){ev.preventDefault();bd.querySelectorAll('.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});
 bd.addEventListener('dragleave',ev=>{const c=ev.target.closest('.col');if(c&&!c.contains(ev.relatedTarget))c.classList.remove('over')});
 bd.addEventListener('drop',ev=>{const c=ev.target.closest('.col');if(!c)return;ev.preventDefault();c.classList.remove('over');const id=ev.dataTransfer.getData('text/plain');if(id)moveTo(id,c.dataset.stage)});
-bd.addEventListener('click',ev=>{const b=ev.target.closest('[data-next]');if(b){ev.stopPropagation();const c=C.find(x=>x.id===b.dataset.next);if(c){const o=STAGES.map(s=>s.k);moveTo(c.id,o[o.indexOf(evalCand(c,SLA,T()).stage)+1])}return}const k=ev.target.closest('.kc');if(k)openCand(k.dataset.id)});
+bd.addEventListener('click',ev=>{const b=ev.target.closest('[data-next]');if(b){ev.stopPropagation();const c=C.find(x=>x.id===b.dataset.next);if(c)moveTo(c.id);return}const k=ev.target.closest('.kc');if(k)openCand(k.dataset.id)});
 bd.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.classList.contains('kc'))openCand(ev.target.dataset.id)});
 ['#qp','#fKhoi','#fPStatus'].forEach(s=>$(s).addEventListener('input',()=>renderPoss()));
 $('#addCand').onclick=()=>openCand(null);$('#addPos').onclick=()=>openPos(null);
