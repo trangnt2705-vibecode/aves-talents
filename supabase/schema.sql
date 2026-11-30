@@ -60,5 +60,10 @@ end $$;
 -- QUAN TRỌNG: thay email bên dưới bằng email của chị (viết thường),
 -- đây là tài khoản quản trị đầu tiên. Người khác chị thêm trong app, tab Người dùng.
 -- ============================================================
+-- Quyền truy cập bảng cho người đã đăng nhập (RLS vẫn kiểm soát từng dòng)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.members, public.positions, public.candidates, public.settings to authenticated;
+grant execute on function public.app_role() to authenticated;
+
 insert into public.members (email, role) values ('email-cua-chi@vi-du.com', 'admin')
 on conflict (email) do update set role = 'admin';
