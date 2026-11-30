@@ -37,6 +37,16 @@ main{max-width:1320px;margin:0 auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .card.wide{grid-column:1/-1}
+.seg{display:inline-flex;gap:4px;background:light-dark(#e6e9f1,#1b2142);padding:4px;border-radius:12px;margin-bottom:16px}
+.seg button{min-height:38px;padding:6px 16px;background:transparent;color:var(--mute)}.seg button.on{background:var(--navy);color:var(--lime)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;grid-column:1/-1}
+.big .card b{display:block;font:700 clamp(34px,4vw,46px)/1 "Space Grotesk",sans-serif;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.big .card span{color:var(--mute);font-size:13px}.big .card .lbl{font-weight:600;color:var(--ink);font-size:14px}
+.big .card.hl{background:var(--navy);color:#fff;border-color:var(--navy)}.big .card.hl b{color:var(--lime)}.big .card.hl .lbl{color:#fff}.big .card.hl span{color:#aab0c8}
+.cols{display:flex;align-items:flex-end;gap:10px;height:180px;padding-top:22px}
+.cols .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12.5px;color:var(--mute);gap:4px}
+.cols .c i{display:block;width:100%;max-width:56px;background:var(--sky);border-radius:6px 6px 0 0;min-height:2px}.cols .c.now i{background:var(--lime);outline:2px solid var(--navy)}
+.cols .c b{color:var(--ink);font:600 14px "Space Grotesk",sans-serif}
 .note{color:var(--mute);font-size:13px}
 .bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:7px 0;font-size:14px}
 .bar .t{height:22px;background:light-dark(#eceef4,#20274a);border-radius:6px;overflow:hidden}
@@ -101,13 +111,23 @@ ul.w{margin:6px 0;padding-left:20px;font-size:13px;color:var(--mute)}
 <main class="band">
  <div class="status" id="status"></div>
  <section id="v-tong-quan" hidden>
-  <div class="grid">
+  <div class="seg" id="viewSeg" role="tablist"><button type="button" data-view="ceo">Góc nhìn CEO</button><button type="button" data-view="hrm">Góc nhìn HRM</button></div>
+  <div class="grid" id="ceoView" hidden>
+   <div class="big" id="ceoBig"></div>
+   <div class="card"><h2>Lấp đầy 6 tháng gần nhất</h2><div class="cols" id="ceoTrend"></div><p class="note">Tỷ lệ lấp đầy cuối mỗi tháng (onboard luỹ tiến / headcount đang mở) · số người onboard trong tháng.</p></div>
+   <div class="card"><h2>Lấp đầy theo khối</h2><div id="bykhoiC"></div></div>
+   <div class="card"><h2>Chờ CEO xử lý</h2><div class="scroll"><table class="stack" id="ceoWait"></table></div></div>
+   <div class="card wide"><h2>Vị trí cần chú ý</h2><div class="scroll"><table class="stack" id="ceoPos"></table></div><p class="note">Vị trí đang tuyển quá 30 ngày làm việc, đã quá ngày cần người, hoặc ưu tiên P0 mà chưa đủ người.</p></div>
+  </div>
+  <div class="grid" id="hrmView">
    <div class="card funnel"><h2>Phễu xử lý CV</h2><div id="funnel"></div><p class="note">Tính từ bước HR phỏng vấn vì app chỉ chứa các CV HR đã xử lý, không phải toàn bộ CV nhận được. Một hồ sơ được tính là đã qua một mốc khi mốc đó hoặc mốc sau đã có ngày.</p></div>
    <div class="card"><h2>Điểm nghẽn: ai đang giữ hồ sơ</h2><div class="scroll"><table id="bottle"></table></div><p class="note">Số ngày chờ tính bằng ngày làm việc từ mốc cập nhật gần nhất.</p></div>
    <div class="card"><h2>Lấp đầy theo khối</h2><div id="bykhoi"></div></div>
    <div class="card"><h2>Hồ sơ theo khâu hiện tại</h2><div id="bystage"></div></div>
    <div class="card"><h2>7 ngày qua</h2><div class="scroll"><table id="speed"></table></div></div>
-   <div class="card"><h2>Nguồn CV</h2><div id="bysource"></div></div>
+   <div class="card"><h2>Hiệu quả nguồn CV</h2><div class="scroll"><table id="bysource"></table></div><p class="note">Qua CM: đã phỏng vấn chuyên môn. Ra người: đã nhận hoặc đã chốt ngày nhận việc.</p></div>
+   <div class="card"><h2>Thời gian thực tế mỗi khâu</h2><div id="stageTime"></div><p class="note">Trung bình ngày làm việc giữa hai mốc liên tiếp / cam kết. Cam là chậm hơn cam kết.</p></div>
+   <div class="card"><h2>Lý do loại và từ chối</h2><div id="reasons"></div></div>
    <div class="card wide"><h2>Tiến độ theo tháng</h2><div class="scroll"><table id="monthT"></table></div><p class="note">Tổng headcount đang mở: số cần tuyển của các vị trí đã mở và chưa đóng trong tháng. Offer: số thư mời đã gửi. Onboard luỹ tiến: số người đã đi làm của các vị trí đó tính đến cuối tháng. Tỷ lệ lấp đầy = Onboard luỹ tiến / Tổng headcount đang mở.</p></div>
    <div class="card wide"><h2>Hồ sơ cần xử lý ngay</h2><div class="scroll"><table class="stack" id="urgent"></table></div></div>
   </div>
@@ -197,6 +217,31 @@ const tagPos=s=>({'Delayed':'late','Filled':'done','Open':'ok'}[s]?`<span class=
 const bars=(rows,max,cls='')=>rows.map(r=>`<div class="bar"><span title="${esc(r[0])}">${esc(r[0])}</span><div class="t"><div class="f ${r[3]||cls}" style="width:${max?Math.min(100,r[1]/max*100):0}%"></div></div><span class="n">${r[2]??r[1]}</span></div>`).join('')||'<div class="empty">Chưa có dữ liệu</div>';
 const enriched=()=>C.map(c=>({...c,e:evalCand(c,SLA,T()),w:checkCand(c,C,T(),P)}));
 
+function renderCeo(E,PE,KR,need,hired,up,today){
+ const H=E.filter(x=>x.e.hired&&x.dates&&x.dates.nhanCV&&x.dates.nhanViec).map(x=>workdays(x.dates.nhanCV,x.dates.nhanViec)).filter(v=>v>=0).sort((a,b)=>a-b);
+ const med=H.length?H[Math.floor(H.length/2)]:null;
+ const offered=E.filter(x=>x.dates&&x.dates.guiThu),acc=offered.filter(x=>x.dates.nhanViec&&!CLOSED.includes(x.ketQua)||x.ketQua==='Offer accepted').length,dec=offered.filter(x=>x.ketQua==='Offer declined').length;
+ const filled=hired+up;
+ $('#ceoBig').innerHTML=[
+  ['hl','Tỷ lệ lấp đầy',pct(hired,need)||'–',`${hired}/${need} người đã vào làm${up?` · thêm ${up} sắp vào`:''}`],
+  ['','Còn phải tuyển',Math.max(0,need-filled),`trên ${PE.filter(p=>['Open','Delayed'].includes(p.e.status)).length} vị trí đang mở`],
+  ['','Thời gian tuyển',med==null?'–':med+' ngày',`trung vị từ nhận CV đến nhận việc · ${H.length} người`],
+  ['','Tỷ lệ nhận offer',pct(acc,acc+dec)||'–',`${acc} nhận · ${dec} từ chối`]
+ ].map(k=>`<div class="card ${k[0]}"><div class="lbl">${k[1]}</div><b>${k[2]}</b><span>${k[3]}</span></div>`).join('');
+ const months=[];{const d=new Date();for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(x.getFullYear()+'-'+pad(x.getMonth()+1))}}
+ const MS=months.map(m=>monthStats(m,P,C,today));
+ $('#ceoTrend').innerHTML=MS.map((x,i)=>{const f=x.fill==null?null:Math.round(x.fill*100);return `<div class="c ${i===5?'now':''}"><b>${f==null?'–':f+'%'}</b><i style="height:${Math.min(100,f||0)}%"></i><span>T${+months[i].slice(5)}</span><span>+${x.hired}</span></div>`}).join('');
+ $('#bykhoiC').innerHTML=KR.map(r=>`<div class="bar"><span title="${esc(r[0])}">${esc(r[0])}</span><div class="t"><div class="f" style="width:${Math.min(100,r[1]/r[4]*100)}%"></div></div><span class="n">${r[2]}</span></div>`).join('')||'<div class="empty">Chưa có dữ liệu</div>';
+ const W=E.filter(x=>x.e.owner==='CEO').sort((a,b)=>(b.e.wait||0)-(a.e.wait||0));
+ $('#ceoWait').innerHTML=W.length?'<thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Việc</th><th class="num">Chờ</th></tr></thead><tbody>'+W.map(x=>`<tr class="click" data-id="${x.id}"><td>${esc(x.ten||'(chưa có tên)')}</td><td>${esc(x.viTri)}</td><td>${esc(x.e.stageName)}</td><td class="num">${x.e.wait??''} ngày ${x.e.status==='Overdue'?'<span class="tag late">trễ</span>':''}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty" data-l="">Không có hồ sơ nào đang chờ CEO.</td></tr></tbody>';
+ const open=PE.filter(p=>['Open','Delayed'].includes(p.e.status));
+ const A=open.filter(p=>p.e.status==='Delayed'||(p.ngayCanNhan&&p.ngayCanNhan<today)||/^P0/.test(p.uuTien||'')).sort((a,b)=>(/^P0/.test(b.uuTien||'')-/^P0/.test(a.uuTien||''))||(b.e.days||0)-(a.e.days||0));
+ const pipe=p=>{const m=E.filter(x=>x.viTri===p.ten&&!['xong','dong'].includes(x.e.stage));if(!m.length)return '<span class="tag late">Chưa có ứng viên</span>';const g={};m.forEach(x=>g[x.e.owner]=(g[x.e.owner]||0)+1);return m.length+' hồ sơ: '+Object.entries(g).map(([o,n])=>`${n} ở ${o}`).join(', ')};
+ $('#ceoPos').innerHTML=A.length?'<thead><tr><th>Vị trí</th><th>Khối</th><th>Ưu tiên</th><th class="num">Có / cần</th><th class="num">Đã mở</th><th>Cần người từ</th><th>Ứng viên đang có</th></tr></thead><tbody>'+A.map(p=>`<tr class="click" data-pid="${p.id}"><td>${esc(p.ten)}</td><td>${esc(p.khoi)}</td><td>${p.uuTien?`<span class="tag ${/^P0/.test(p.uuTien)?'p0':''}">${esc(p.uuTien)}</span>`:''}</td><td class="num">${p.e.hired+p.e.upcoming}/${p.e.need}</td><td class="num">${p.e.days??''} ngày</td><td>${p.ngayCanNhan?fmt(p.ngayCanNhan)+(p.ngayCanNhan<today?' <span class="tag late">quá hạn</span>':''):''}</td><td>${pipe(p)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty" data-l="">Không có vị trí nào cần chú ý.</td></tr></tbody>';
+}
+function setView(v){v=v==='ceo'?'ceo':'hrm';try{localStorage.setItem('aves-view',v)}catch(e){}$('#ceoView').hidden=v!=='ceo';$('#hrmView').hidden=v==='ceo';document.querySelectorAll('#viewSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.view===v);b.setAttribute('aria-selected',b.dataset.view===v)})}
+$('#viewSeg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)});
+setView((()=>{try{return localStorage.getItem('aves-view')}catch(e){return null}})()||'hrm');
 function renderAll(){
  const today=T(),E=enriched(),PE=P.map(p=>({...p,e:evalPos(p,C,today)}));
  const need=PE.reduce((s,p)=>s+p.e.need,0),hired=PE.reduce((s,p)=>s+p.e.hired,0),up=PE.reduce((s,p)=>s+p.e.upcoming,0);
@@ -221,13 +266,22 @@ function renderAll(){
  const wk=isoOf(new Date(Date.now()-7*864e5));const cnt=k=>E.filter(x=>x.dates&&x.dates[k]&&x.dates[k]>=wk&&x.dates[k]<=today).length;
  const avg=a=>a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1)+' ngày':'chưa có';
  $('#speed').innerHTML='<tbody>'+[['HR phỏng vấn',cnt('hrLoc')],['Chuyên môn phỏng vấn',cnt('pvCM')],['Offer đã gửi',cnt('guiThu')],['Onboard',cnt('nhanViec')],['Trung bình từ nhận CV đến offer',avg(E.map(x=>x.e.cvToOffer).filter(v=>v>0))],['Trung bình từ nhận CV đến onboard',avg(E.filter(x=>x.e.hired).map(x=>x.e.total).filter(v=>v>0))]].map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join('')+'</tbody>';
- // nguồn
- const src={};E.forEach(x=>{const s=x.nguon||'Chưa ghi';src[s]=src[s]||[0,0];src[s][0]++;if(x.e.hired||x.e.stage==='cho')src[s][1]++});
- const SRC=Object.entries(src).sort((a,b)=>b[1][0]-a[1][0]).map(([k,v])=>[k,v[0],`${v[0]} · ${v[1]} nhận`]);
- $('#bysource').innerHTML=bars(SRC,Math.max(...SRC.map(r=>r[1]),1))+'<p class="note">Số hồ sơ theo nguồn · số người đã nhận hoặc sắp nhận việc.</p>';
+ // nguồn: hiệu quả
+ const src={};E.forEach(x=>{const k=x.nguon||'Chưa ghi';const r=src[k]=src[k]||[0,0,0];r[0]++;if(x.dates&&(x.dates.pvCM||x.dates.kqPV))r[1]++;if(x.e.hired||x.e.stage==='cho')r[2]++});
+ const SRC=Object.entries(src).sort((a,b)=>b[1][2]-a[1][2]||b[1][0]-a[1][0]);
+ $('#bysource').innerHTML='<thead><tr><th>Nguồn</th><th class="num">Hồ sơ</th><th class="num">Qua CM</th><th class="num">Ra người</th><th class="num">Tỷ lệ</th></tr></thead><tbody>'+SRC.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v[0]}</td><td class="num">${v[1]}</td><td class="num">${v[2]}</td><td class="num">${pct(v[2],v[0])}</td></tr>`).join('')+'</tbody>';
+ // thời gian mỗi khâu
+ const chain=['nhanCV','hrLoc','guiCM','cmDuyet','pvCM','kqPV','deXuat','duyetOffer','guiThu','uvPhanHoi'];
+ const ST=chain.slice(0,-1).map((a,i)=>{const b=chain[i+1],st=STAGES.find(x=>x.k===DATES.find(f=>f.k===a).next);const v=E.filter(x=>x.dates&&x.dates[a]&&x.dates[b]&&x.dates[b]>=x.dates[a]).map(x=>Math.max(0,workdays(x.dates[a],x.dates[b])));const commit=SLA[st.k]??st.days;const av=v.length?v.reduce((s,n)=>s+n,0)/v.length:null;return [st.name,av||0,av==null?'chưa có':`${av.toFixed(1)} / ${commit} ngày`,av!=null&&av>commit?'o':'',v.length]});
+ $('#stageTime').innerHTML=bars(ST,Math.max(...ST.map(r=>r[1]),1));
+ // lý do loại
+ const RS={};E.filter(x=>CLOSED.includes(x.ketQua)).forEach(x=>{const k=x.lyDoLoai||'Chưa ghi lý do';RS[k]=(RS[k]||0)+1});
+ const RR=Object.entries(RS).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v]);
+ $('#reasons').innerHTML=bars(RR,Math.max(...RR.map(r=>r[1]),1))+(RS['Chưa ghi lý do']?'<p class="note">Ghi lý do khi đóng hồ sơ để biết vì sao mất ứng viên.</p>':'');
+ renderCeo(E,PE,KR,need,hired,up,today);
  // khẩn
  const U=E.filter(x=>x.e.status==='Overdue'||x.e.status==='Due today').sort((a,b)=>(b.e.wait-b.e.commit)-(a.e.wait-a.e.commit));
- $('#urgent').innerHTML=U.length?'<thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Khâu hiện tại</th><th>Đang chờ</th><th class="num">Chờ / cam kết</th><th>Tình trạng</th></tr></thead><tbody>'+U.map(x=>`<tr class="click" data-id="${x.id}"><td>${esc(x.ten||'(chưa có tên)')}</td><td>${esc(x.viTri)}</td><td>${esc(x.e.stageName)}</td><td>${x.e.owner}</td><td class="num">${x.e.wait} / ${x.e.commit} ngày</td><td>${tagStatus(x.e.status)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty">Không có hồ sơ nào trễ hoặc sắp trễ.</td></tr></tbody>';
+ $('#urgent').innerHTML=U.length?'<thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Khâu hiện tại</th><th>Đang chờ</th><th class="num">Chờ / cam kết</th><th>Tình trạng</th></tr></thead><tbody>'+U.map(x=>`<tr class="click" data-id="${x.id}"><td>${esc(x.ten||'(chưa có tên)')}</td><td>${esc(x.viTri)}</td><td>${esc(x.e.stageName)}</td><td>${x.e.owner}</td><td class="num">${x.e.wait} / ${x.e.commit} ngày</td><td>${tagStatus(x.e.status)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty" data-l="">Không có hồ sơ nào trễ hoặc sắp trễ.</td></tr></tbody>';
  // theo tháng
  const months=[];{const d=new Date();for(let i=3;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(x.getFullYear()+'-'+pad(x.getMonth()+1))}}
  const MS=months.map(m=>monthStats(m,P,C,today));
@@ -235,7 +289,7 @@ function renderAll(){
  $('#monthT').innerHTML='<thead><tr><th>Chỉ số</th>'+months.map(m=>`<th class="num">Tháng ${+m.slice(5)}/${m.slice(0,4)}</th>`).join('')+'</tr></thead><tbody>'+mrow('Tổng headcount đang mở',x=>x.need)+mrow('Headcount mở mới trong tháng',x=>x.opened)+mrow('HR phỏng vấn',x=>x.hrpv)+mrow('Chuyên môn phỏng vấn',x=>x.pv)+mrow('Offer',x=>x.thu)+mrow('Onboard',x=>x.hired)+mrow('Onboard luỹ tiến',x=>x.hiredCum)+mrow('Còn lại cần tuyển',x=>Math.max(0,x.need-x.hiredCum))+mrow('Tỷ lệ lấp đầy',x=>x.fill==null?'':Math.round(x.fill*100)+'%')+'</tbody>';
  // kiểm tra dữ liệu
  const WL=E.filter(x=>x.w.length);
- $('#checkT').innerHTML=WL.length?'<thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Vấn đề</th></tr></thead><tbody>'+WL.map(x=>`<tr class="click" data-id="${x.id}"><td>${esc(x.ten||'(chưa có tên)')}</td><td>${esc(x.viTri)}</td><td>${x.w.map(esc).join('<br>')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty">Không phát hiện vấn đề nào.</td></tr></tbody>';
+ $('#checkT').innerHTML=WL.length?'<thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Vấn đề</th></tr></thead><tbody>'+WL.map(x=>`<tr class="click" data-id="${x.id}"><td>${esc(x.ten||'(chưa có tên)')}</td><td>${esc(x.viTri)}</td><td>${x.w.map(esc).join('<br>')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty" data-l="">Không phát hiện vấn đề nào.</td></tr></tbody>';
  renderCands(E);renderBoard(E);renderPoss(PE);renderSla();
 }
 function fillSelect(el,opts,first){const v=el.value;el.innerHTML=`<option value="">${first}</option>`+opts.map(o=>`<option>${esc(o)}</option>`).join('');if(opts.includes(v))el.value=v}
@@ -294,7 +348,7 @@ function renderCands(E){
  E=E||enriched();renderHR(E);
  const R=filtered(E)
   .sort((a,b)=>{const r=s=>s==='Overdue'?0:s==='Due today'?1:s?2:3;return r(a.e.status)-r(b.e.status)||(b.e.wait??-1)-(a.e.wait??-1)||(a.viTri||'').localeCompare(b.viTri||'')});
- $('#cands').innerHTML=R.length?'<thead><tr><th>Họ tên</th><th>Vị trí</th><th>Nguồn</th><th>Khâu hiện tại</th><th>Đang chờ</th><th class="num">Chờ / cam kết</th><th>Tình trạng</th><th>Kết quả</th><th>Ghi chú</th></tr></thead><tbody>'+R.map(x=>`<tr class="click" data-id="${x.id}"><td><b>${esc(x.ten||'(chưa có tên)')}</b>${x.w.length?' <span class="tag chk" title="'+esc(x.w.join('; '))+'">Cần kiểm tra</span>':''}</td><td>${esc(x.viTri)}</td><td>${esc(x.nguon)}</td><td>${esc(x.e.stageName)}</td><td>${x.e.owner}</td><td class="num">${x.e.wait!=null?x.e.wait+' / '+x.e.commit+' ngày':''}</td><td>${tagStatus(x.e.status)}</td><td>${esc(x.ketQua)}</td><td>${esc(x.ghiChu)}</td></tr>`).join('')+`</tbody>`:`<tbody><tr><td class="empty">${C.length?'Không có hồ sơ khớp bộ lọc.':'Chưa có ứng viên. Bấm Thêm ứng viên hoặc nhập từ file Excel.'}</td></tr></tbody>`;
+ $('#cands').innerHTML=R.length?'<thead><tr><th>Họ tên</th><th>Vị trí</th><th>Nguồn</th><th>Khâu hiện tại</th><th>Đang chờ</th><th class="num">Chờ / cam kết</th><th>Tình trạng</th><th>Kết quả</th><th>Ghi chú</th></tr></thead><tbody>'+R.map(x=>`<tr class="click" data-id="${x.id}"><td><b>${esc(x.ten||'(chưa có tên)')}</b>${x.w.length?' <span class="tag chk" title="'+esc(x.w.join('; '))+'">Cần kiểm tra</span>':''}</td><td>${esc(x.viTri)}</td><td>${esc(x.nguon)}</td><td>${esc(x.e.stageName)}</td><td>${x.e.owner}</td><td class="num">${x.e.wait!=null?x.e.wait+' / '+x.e.commit+' ngày':''}</td><td>${tagStatus(x.e.status)}</td><td>${esc(x.ketQua)}</td><td>${esc(x.ghiChu)}</td></tr>`).join('')+`</tbody>`:`<tbody><tr><td class="empty" data-l="">${C.length?'Không có hồ sơ khớp bộ lọc.':'Chưa có ứng viên. Bấm Thêm ứng viên hoặc nhập từ file Excel.'}</td></tr></tbody>`;
 }
 function renderPoss(PE){
  PE=PE||P.map(p=>({...p,e:evalPos(p,C,T())}));
@@ -302,7 +356,7 @@ function renderPoss(PE){
  const q=$('#qp').value.toLowerCase(),fk=$('#fKhoi').value,fs=$('#fPStatus').value;
  const ord={'Delayed':0,'Open':1,'Not opened':2,'Filled':3,'Closed':4};
  const R=PE.filter(p=>(!q||[p.ten,p.hm,p.phong].join(' ').toLowerCase().includes(q))&&(!fk||p.khoi===fk)&&(!fs||p.e.status===fs)).sort((a,b)=>(a.uuTien==='P0 Gấp'?0:1)-(b.uuTien==='P0 Gấp'?0:1)||ord[a.e.status]-ord[b.e.status]||(b.e.days??0)-(a.e.days??0));
- $('#poss').innerHTML=R.length?'<thead><tr><th>Vị trí</th><th>Khối · Phòng</th><th>Hiring manager</th><th class="num">Cần</th><th class="num">CV</th><th class="num">Phỏng vấn</th><th class="num">Thư mời</th><th class="num">Nhận việc</th><th class="num">Ngày đã mở</th><th>Ưu tiên</th><th>Tình trạng</th></tr></thead><tbody>'+R.map(p=>`<tr class="click" data-pid="${p.id}"><td><b>${esc(p.ten)}</b>${p.cap?' <span class="note">'+esc(p.cap)+'</span>':''}</td><td>${esc(p.khoi)}${p.phong?' · '+esc(p.phong):''}</td><td>${esc(p.hm)}</td><td class="num">${p.e.need}</td><td class="num">${p.e.cv}</td><td class="num">${p.e.pv}</td><td class="num">${p.e.thu}</td><td class="num">${p.e.hired}${p.e.upcoming?' +'+p.e.upcoming:''}</td><td class="num">${p.e.days??''}</td><td>${p.uuTien==='P0 Gấp'?'<span class="tag p0">P0 Gấp</span>':esc(p.uuTien)}</td><td>${tagPos(p.e.status)}</td></tr>`).join('')+'</tbody>':`<tbody><tr><td class="empty">${P.length?'Không có vị trí khớp bộ lọc.':'Chưa có vị trí nào.'}</td></tr></tbody>`;
+ $('#poss').innerHTML=R.length?'<thead><tr><th>Vị trí</th><th>Khối · Phòng</th><th>Hiring manager</th><th class="num">Cần</th><th class="num">CV</th><th class="num">Phỏng vấn</th><th class="num">Thư mời</th><th class="num">Nhận việc</th><th class="num">Ngày đã mở</th><th>Ưu tiên</th><th>Tình trạng</th></tr></thead><tbody>'+R.map(p=>`<tr class="click" data-pid="${p.id}"><td><b>${esc(p.ten)}</b>${p.cap?' <span class="note">'+esc(p.cap)+'</span>':''}</td><td>${esc(p.khoi)}${p.phong?' · '+esc(p.phong):''}</td><td>${esc(p.hm)}</td><td class="num">${p.e.need}</td><td class="num">${p.e.cv}</td><td class="num">${p.e.pv}</td><td class="num">${p.e.thu}</td><td class="num">${p.e.hired}${p.e.upcoming?' +'+p.e.upcoming:''}</td><td class="num">${p.e.days??''}</td><td>${p.uuTien==='P0 Gấp'?'<span class="tag p0">P0 Gấp</span>':esc(p.uuTien)}</td><td>${tagPos(p.e.status)}</td></tr>`).join('')+'</tbody>':`<tbody><tr><td class="empty" data-l="">${P.length?'Không có vị trí khớp bộ lọc.':'Chưa có vị trí nào.'}</td></tr></tbody>`;
 }
 function renderSla(){
  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#slaT'))return;
