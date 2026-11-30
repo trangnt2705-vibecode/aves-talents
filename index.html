@@ -3,40 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tuyển dụng AVES</title>
+<title>AVES Talents · Tuyển dụng</title>
+<link rel="icon" href="mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: bàn làm việc của phòng tuyển dụng, rõ ràng, nhanh, không trang trí thừa
+/* BRAND: AVES navy #1f2643 + lime #dde836, tech vibe đơn giản
+   VOICE: bàn làm việc của phòng tuyển dụng, rõ ràng, nhanh, không trang trí thừa
    IDEA: bảng điều phối hồ sơ: mỗi ứng viên là một tấm thẻ đi qua các khâu, trễ thì đỏ cam
    PICTURE: phễu tuyển dụng lớn ngay màn hình đầu + bảng điểm nghẽn theo bên đang giữ hồ sơ
-   COLOUR and TYPE: dải xanh trời #4fb3e8, mực #10223a, cam #ff7a1a cho trễ hạn; Outfit + Inter
+   COLOUR and TYPE: navy #1f2643 + lime #dde836 theo logo, cam #ff7a1a cho trễ hạn; Space Grotesk + Inter
    LAYOUT: dải màu trên cùng với số liệu chính và tab; nội dung từng tab bên dưới, bảng xếp chồng trên điện thoại */
-:root{color-scheme:light dark;--bg:light-dark(#f6f9fc,#0b1726);--card:light-dark(#fff,#12233a);--ink:light-dark(#10223a,#e7eef7);--mute:light-dark(#5b6b80,#93a4ba);--line:light-dark(#dde5ee,#223852);--sky:#4fb3e8;--skyd:light-dark(#2b8fc7,#4fb3e8);--band:light-dark(#4fb3e8,#123552);--bandink:light-dark(#0b1d33,#e7eef7);--org:#ff7a1a;--ok:light-dark(#1d8a5a,#4cc38a);--warn:light-dark(#b7791f,#f0b44c)}
+:root{color-scheme:light dark;--navy:#1f2643;--lime:#dde836;--bg:light-dark(#f4f5f8,#0d1124);--card:light-dark(#fff,#161c36);--ink:light-dark(#1f2643,#e9ebf3);--mute:light-dark(#5d6480,#9ba1bd);--line:light-dark(#e2e5ee,#262d4d);--sky:light-dark(#1f2643,#dde836);--skyd:#dde836;--band:light-dark(#1f2643,#141a33);--bandink:#fff;--org:#ff7a1a;--ok:light-dark(#1d8a5a,#4cc38a);--warn:light-dark(#b7791f,#f0b44c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;margin:0;line-height:1.1}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0;line-height:1.1}
 h1{font-size:clamp(28px,4vw,40px);text-wrap:balance}h2{font-size:20px;margin-bottom:12px}
 .band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
-header{background:var(--band);color:var(--bandink);padding-bottom:0}
+header{background-color:var(--band);background-image:linear-gradient(rgba(221,232,54,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(221,232,54,.05) 1px,transparent 1px);background-size:32px 32px;color:var(--bandink);padding-bottom:0;border-bottom:3px solid var(--lime)}
+.brand{display:flex;align-items:center;gap:14px}.brand img{height:44px;width:auto}.brand h1 span{color:var(--lime)}
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
 .sub{opacity:.85;margin-top:6px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:20px 0}
-.kpi{background:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.06));color:var(--ink);border-radius:12px;padding:12px 14px}
-.kpi b{display:block;font:600 clamp(24px,3vw,32px)/1.1 Outfit,sans-serif}.kpi span{font-size:13px;color:var(--mute)}
+.kpi{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font:600 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif}.kpi span{font-size:13px;color:#aab0c8}
 .kpi.alert b{color:var(--org)}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:inherit;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:500;min-height:44px}
-nav a.on{background:var(--bg);color:var(--ink)}
+nav a:hover{color:var(--lime)}nav a.on{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 0 var(--lime)}
 main{max-width:1320px;margin:0 auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .card.wide{grid-column:1/-1}
 .note{color:var(--mute);font-size:13px}
 .bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:7px 0;font-size:14px}
-.bar .t{height:22px;background:light-dark(#eaf2f9,#1a2f4a);border-radius:6px;overflow:hidden}
+.bar .t{height:22px;background:light-dark(#eceef4,#20274a);border-radius:6px;overflow:hidden}
 .bar .f{height:100%;background:var(--sky);border-radius:6px;transition:width .5s}
 .bar .f.o{background:var(--org)}.bar .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .funnel .bar{grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.5em}
@@ -44,16 +47,16 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tbody tr.click{cursor:pointer}tbody tr.click:hover{background:light-dark(#f0f6fb,#162b45)}
-.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;background:light-dark(#eef2f6,#1d3149)}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:light-dark(#f4f6e0,#1c2342)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;background:light-dark(#eceef4,#232a4a)}
 .tag.late{background:var(--org);color:#fff}.tag.soon{background:light-dark(#fff1d6,#4a3a12);color:var(--warn)}.tag.ok{color:var(--ok)}
 .tag.p0{background:light-dark(#ffe6d5,#4a2a12);color:light-dark(#b34a00,#ffb27a)}.tag.done{background:light-dark(#dff3e8,#173d2b);color:var(--ok)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px;width:100%}
 .tools input,.tools select{width:auto;flex:1 1 170px}
 textarea{min-height:70px;resize:vertical}
-button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;background:light-dark(#e6eef6,#1d3149);color:var(--ink)}
-button.pri{background:var(--skyd);color:#fff}button.danger{background:transparent;color:var(--org);border:1px solid var(--org)}
+button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;background:light-dark(#e9ebf2,#232a4a);color:var(--ink)}
+button.pri{background:var(--lime);color:#1f2643}button.pri:hover{filter:brightness(.95)}button.danger{background:transparent;color:var(--org);border:1px solid var(--org)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--org);outline-offset:2px}
 .scroll{overflow-x:auto}
 dialog{border:0;border-radius:16px;padding:0;width:min(760px,96vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -68,17 +71,17 @@ dialog::backdrop{background:rgba(8,20,36,.55)}
 .status{padding:10px 14px;border-radius:10px;background:light-dark(#fff1d6,#3a2e10);margin-bottom:14px}
 .status:empty{display:none}
 .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px}
-.col{background:light-dark(#eaf2f9,#11233a);border-radius:12px;padding:10px;min-height:220px}.col.over{outline:3px dashed var(--skyd);outline-offset:-3px}
+.col{background:light-dark(#eceef4,#121731);border-radius:12px;padding:10px;min-height:220px}.col.over{outline:3px dashed var(--skyd);outline-offset:-3px}
 .col h3{font-size:15px;margin:2px 2px 4px}.col .note{margin:0 2px 10px}
 .kc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px;cursor:grab;font-size:14px}.kc.late{border-left:4px solid var(--org)}.kc.soon{border-left:4px solid var(--warn)}
 .kc b{display:block}.kc .row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px}
 .kc button{min-height:36px;padding:4px 10px;font-size:13px;white-space:nowrap;flex:none}
 .tag.chk{background:light-dark(#fff1d6,#4a3a12);color:var(--warn)}
 .warnbox{border-left:4px solid var(--warn);background:light-dark(#fff8e8,#2e2610);padding:10px 14px;border-radius:8px;margin-top:14px;font-size:14px}.warnbox ul{margin:4px 0 0;padding-left:18px}
-.login{position:fixed;inset:0;z-index:20;background:var(--band);display:grid;place-items:center;padding:20px}
-.login .box{background:var(--card);color:var(--ink);border-radius:18px;padding:28px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.login{position:fixed;inset:0;z-index:20;background-color:var(--navy);background-image:linear-gradient(rgba(221,232,54,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(221,232,54,.07) 1px,transparent 1px);background-size:32px 32px;display:grid;place-items:center;padding:20px}
+.login .box{background:var(--card);color:var(--ink);border-radius:18px;border-top:4px solid var(--lime);padding:28px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .login .box h1{font-size:30px;margin-bottom:6px}.login .box form{display:grid;gap:10px;margin-top:18px}
-.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}.who button{min-height:36px;padding:6px 12px;background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.1))}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}.who button{min-height:36px;padding:6px 12px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
 .ro #addCand,.ro #addPos,.ro #quickCard,.ro [data-act],.ro [data-next],.ro #impCard,.ro #saveSla,.ro #dlgForm button[type=submit],.ro #del,.ro #nextStep{display:none!important}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
@@ -91,7 +94,7 @@ ul.w{margin:6px 0;padding-left:20px;font-size:13px;color:var(--mute)}
 </head>
 <body>
 <header class="band">
- <div class="top"><div><h1>Tuyển dụng AVES</h1><div class="sub" id="sub">Đang tải dữ liệu…</div></div><div class="who" id="who"></div></div>
+ <div class="top"><div class="brand"><img src="mark.png" alt=""><div><h1>AVES <span>Talents</span></h1><div class="sub" id="sub">Đang tải dữ liệu…</div></div></div><div class="who" id="who"></div></div>
  <div class="kpis" id="kpis"></div>
  <nav id="nav"><a href="#tong-quan" data-v="tong-quan">Tổng quan</a><a href="#ung-vien" data-v="ung-vien">Ứng viên</a><a href="#bang-khau" data-v="bang-khau">Bảng khâu</a><a href="#vi-tri" data-v="vi-tri">Vị trí</a><a href="#cai-dat" data-v="cai-dat">Cam kết và dữ liệu</a><a href="#nguoi-dung" data-v="nguoi-dung" id="navUsers" hidden>Người dùng</a></nav>
 </header>
@@ -169,9 +172,9 @@ ul.w{margin:6px 0;padding-left:20px;font-size:13px;color:var(--mute)}
  </section>
 </main>
 <div class="login" id="login" hidden><div class="box">
- <h1>Tuyển dụng AVES</h1><p class="note" id="loginMsg">Đăng nhập để xem và cập nhật tình hình tuyển dụng.</p>
+ <img src="mark.png" alt="AVES" style="height:48px;display:block;margin-bottom:14px"><h1>AVES Talents</h1><p class="note" id="loginMsg">Đăng nhập để xem và cập nhật tình hình tuyển dụng.</p>
  <div id="oauthBtns" style="display:grid;gap:10px;margin-top:18px"></div>
- <form id="loginForm"><label class="note" for="loginEmail">Hoặc nhận link đăng nhập qua email</label><input id="loginEmail" type="email" required placeholder="ten@aves.tech" autocomplete="email"><input id="loginPass" type="password" placeholder="Mật khẩu (bỏ trống nếu muốn nhận link qua email)" autocomplete="current-password"><button class="pri" type="submit" id="loginBtn">Gửi link đăng nhập</button></form>
+ <form id="loginForm"><label class="note" for="loginEmail">Hoặc nhận link đăng nhập qua email</label><input id="loginEmail" type="email" required placeholder="ten@aves.tech" autocomplete="email"><input id="loginPass" type="password" placeholder="Mật khẩu (bỏ trống để nhận link qua email)" autocomplete="current-password"><button class="pri" type="submit" id="loginBtn">Gửi link đăng nhập</button></form>
 </div></div>
 <dialog id="dlg"><form class="dlg" id="dlgForm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
