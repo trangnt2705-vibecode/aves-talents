@@ -30,6 +30,10 @@ const SOURCES=['Website tuyển dụng','Nền tảng tuyển dụng','Giới th
 const RESULTS=['In progress','Offer accepted','Offer declined','Rejected','Withdrawn','Hiring stopped'];
 const CLOSED=['Offer declined','Rejected','Withdrawn','Hiring stopped'];
 const RES_MAP={'Đang xử lý':'In progress','Nhận offer':'Offer accepted','Từ chối offer':'Offer declined','Trượt':'Rejected','Dừng tuyển':'Hiring stopped','Ứng viên rút':'Withdrawn'};
+/* Nhãn tiếng Việt hiển thị cho các mã lưu trong dữ liệu */
+const VI={'Overdue':'Trễ hạn','Due today':'Đến hạn hôm nay','On track':'Đúng hạn','In progress':'Đang xử lý','Offer accepted':'Nhận offer','Offer declined':'Từ chối offer','Rejected':'Không đạt','Withdrawn':'Ứng viên rút','Hiring stopped':'Dừng tuyển','Open':'Đang tuyển','Delayed':'Chậm','Filled':'Đủ người','Closed':'Đã đóng','Not opened':'Chưa mở'};
+const L=v=>VI[v]||v||'';
+for(const [k,v] of Object.entries(VI))if(RESULTS.includes(k))RES_MAP[v]=k;
 const normRes=v=>RES_MAP[v]||v||'';
 const REASONS=['Không đạt chuyên môn','Kinh nghiệm chưa phù hợp','Lương không phù hợp','Không liên lạc được','Ứng viên nhận việc nơi khác','Văn hoá, thái độ chưa phù hợp','Vị trí dừng tuyển','Khác'];
 const PRIORITIES=['P0 Gấp','P1 Quan trọng','P2 Bình thường'];
@@ -107,7 +111,7 @@ function importBook(sheets){
  for(const ten of missing)positions.push({ten,khoi:'',phong:'',cap:'',canTuyen:0,hm:'',lyDo:'',ngayMo:'',jd:false,ngayCanNhan:'',uuTien:'',ngayDong:'',ghiChu:'Tự tạo khi nhập: có trong Tracking CV nhưng không có trong danh sách vị trí'});
  return {positions,candidates,sla,warnings,missing};
 }
-if(typeof module!=='undefined')module.exports={STAGES,DATES,normRes,importBook,evalCand,evalPos,parseDate,workdays};
+if(typeof module!=='undefined')module.exports={VI,L,STAGES,DATES,normRes,importBook,evalCand,evalPos,parseDate,workdays};
 /* Kiểm tra dữ liệu một hồ sơ: trả về danh sách cảnh báo */
 const RANK={nhanCV:0,hrLoc:1,guiCM:2,cmDuyet:3,pvCM:4,kqPV:5,pvCEO:5,deXuat:6,duyetOffer:7,guiThu:8,uvPhanHoi:9,nhanViec:10};
 function checkCand(c,all,today,P){

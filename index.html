@@ -166,10 +166,10 @@ document.addEventListener('DOMContentLoaded',()=>scan(document));})();
  <div class="tools" id="candTools" hidden>
    <input id="q" type="search" placeholder="Tìm tên, vị trí, ghi chú" aria-label="Tìm">
    <select id="fPos" aria-label="Lọc vị trí"></select>
-   <select id="fHM" aria-label="Lọc hiring manager"></select>
+   <select id="fHM" aria-label="Lọc quản lý trực tiếp"></select>
    <select id="fOwner" aria-label="Lọc bên đang giữ"><option value="">Mọi bên đang giữ</option><option>Nhân sự</option><option>Phòng chuyên môn</option><option>CEO</option><option>Ứng viên</option></select>
    <select id="fStage" aria-label="Lọc khâu"></select>
-   <select id="fStatus" aria-label="Lọc tình trạng"><option value="">Mọi tình trạng</option><option>Overdue</option><option>Due today</option><option>On track</option><option value="open">Đang mở</option><option value="warn">Cần kiểm tra dữ liệu</option></select>
+   <select id="fStatus" aria-label="Lọc tình trạng"><option value="">Mọi tình trạng</option><option value="Overdue">Trễ hạn</option><option value="Due today">Đến hạn hôm nay</option><option value="On track">Đúng hạn</option><option value="open">Đang mở</option><option value="warn">Cần kiểm tra dữ liệu</option></select>
    <button class="pri" id="addCand">Thêm ứng viên</button>
  </div>
  <section id="v-ung-vien" hidden>
@@ -195,9 +195,9 @@ document.addEventListener('DOMContentLoaded',()=>scan(document));})();
  </section>
  <section id="v-vi-tri" hidden>
   <div class="tools">
-   <input id="qp" type="search" placeholder="Tìm vị trí, hiring manager" aria-label="Tìm vị trí">
+   <input id="qp" type="search" placeholder="Tìm vị trí, quản lý trực tiếp" aria-label="Tìm vị trí">
    <select id="fKhoi" aria-label="Lọc khối"></select>
-   <select id="fPStatus" aria-label="Lọc tình trạng vị trí"><option value="">Mọi tình trạng</option><option>Open</option><option>Delayed</option><option>Not opened</option><option>Filled</option><option>Closed</option></select>
+   <select id="fPStatus" aria-label="Lọc tình trạng vị trí"><option value="">Mọi tình trạng</option><option value="Open">Đang tuyển</option><option value="Delayed">Chậm</option><option value="Not opened">Chưa mở</option><option value="Filled">Đủ người</option><option value="Closed">Đã đóng</option></select>
    <button class="pri" id="addPos">Thêm vị trí</button>
   </div>
   <div class="card"><div class="scroll"><table class="stack" id="poss"></table></div></div>
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded',()=>scan(document));})();
   <div class="grid">
    <div class="card"><h2>Thêm người dùng</h2><p class="note">Người dùng đăng nhập bằng đúng email này (Google, Microsoft hoặc link gửi qua email).</p>
     <form id="memForm" class="form"><label class="full">Email<input name="email" type="email" required placeholder="ten@aves.tech"></label>
-     <label class="full">Quyền<select name="role"><option value="editor">Editor: nhập và sửa dữ liệu</option><option value="viewer">Viewer: chỉ xem</option><option value="admin">Admin: toàn quyền, quản lý người dùng</option></select></label>
+     <label class="full">Quyền<select name="role"><option value="editor">Biên tập: nhập và sửa dữ liệu</option><option value="viewer">Chỉ xem</option><option value="admin">Quản trị: toàn quyền, quản lý người dùng</option></select></label>
      <div class="acts full" style="margin-top:0"><button class="pri" type="submit">Thêm</button></div></form></div>
    <div class="card"><h2>Danh sách người dùng</h2><div class="scroll"><table class="stack" id="memT"></table></div></div>
   </div>
@@ -244,8 +244,8 @@ let db=null,P=[],C=[],SLA={},loaded={p:0,c:0},canWrite=true,role=null,me='',M=[]
 const T=()=>todayISO();
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
 const setStatus=m=>$('#status').textContent=m||'';
-const tagStatus=s=>s==='Overdue'?'<span class="tag late">Overdue</span>':s==='Due today'?'<span class="tag soon">Due today</span>':s?'<span class="tag ok">'+s+'</span>':'';
-const tagPos=s=>({'Delayed':'late','Filled':'done','Open':'ok'}[s]?`<span class="tag ${({'Delayed':'late','Filled':'done','Open':'ok'})[s]}">${s}</span>`:`<span class="tag">${s}</span>`);
+const tagStatus=s=>s==='Overdue'?'<span class="tag late">Trễ hạn</span>':s==='Due today'?'<span class="tag soon">Đến hạn hôm nay</span>':s?'<span class="tag ok">'+L(s)+'</span>':'';
+const tagPos=s=>({'Delayed':'late','Filled':'done','Open':'ok'}[s]?`<span class="tag ${({'Delayed':'late','Filled':'done','Open':'ok'})[s]}">${L(s)}</span>`:`<span class="tag">${L(s)}</span>`);
 const bars=(rows,max,cls='')=>rows.map(r=>`<div class="bar"><span title="${esc(r[0])}">${esc(r[0])}</span><div class="t"><div class="f ${r[3]||cls}" style="width:${max?Math.min(100,r[1]/max*100):0}%"></div></div><span class="n">${r[2]??r[1]}</span></div>`).join('')||'<div class="empty">Chưa có dữ liệu</div>';
 const enriched=()=>C.map(c=>({...c,e:evalCand(c,SLA,T()),w:checkCand(c,C,T(),P)}));
 
@@ -336,7 +336,7 @@ function renderAll(){
 function fillSelect(el,opts,first){const v=el.value;el.innerHTML=`<option value="">${first}</option>`+opts.map(o=>`<option>${esc(o)}</option>`).join('');if(opts.includes(v))el.value=v}
 function filtered(E){
  fillSelect($('#fPos'),[...new Set([...P.map(p=>p.ten),...C.map(c=>c.viTri)].filter(Boolean))].sort(),'Mọi vị trí');
- fillSelect($('#fHM'),[...new Set(P.map(p=>p.hm).filter(Boolean))].sort(),'Mọi hiring manager');
+ fillSelect($('#fHM'),[...new Set(P.map(p=>p.hm).filter(Boolean))].sort(),'Mọi quản lý trực tiếp');
  fillSelect($('#fStage'),STAGES.map(s=>s.name),'Mọi khâu');
  const q=$('#q').value.toLowerCase(),fp=$('#fPos').value,fs=$('#fStage').value,ft=$('#fStatus').value,fo=$('#fOwner').value,fh=$('#fHM').value;
  const hmPos=fh?new Set(P.filter(p=>p.hm===fh).map(p=>p.ten)):null;
@@ -356,7 +356,7 @@ function moveTo(id,target){
  <div class="form" style="margin-top:12px">
   <label class="full">Chuyển sang khâu<select name="to">${STAGES.map(s=>`<option value="${s.k}" ${s.k===target?'selected':''} ${s.k===e.stage?'disabled':''}>${esc(s.name)}${s.k===e.stage?' (hiện tại)':''}</option>`).join('')}</select></label>
   <label class="full" id="mvDateL"><span id="mvDateT"></span><input type="date" name="d" value="${T()}" required></label>
-  <label id="mvResL">Kết quả<select name="kq">${opt(CLOSED,'Rejected')}</select></label>
+  <label id="mvResL">Kết quả<select name="kq">${optL(CLOSED,'Rejected')}</select></label>
   <label id="mvWhyL">Lý do<select name="why"><option value=""></option>${opt(REASONS,'')}</select></label>
   <p class="note full" id="mvHint"></p>
  </div>
@@ -393,7 +393,7 @@ function renderHR(E){
 function openReject(id){
  const c=C.find(x=>x.id===id);if(!c)return;
  form.innerHTML=`<h2>Loại hồ sơ: ${esc(c.ten||'')}</h2><p class="note">${esc(c.viTri)} · đang ở khâu ${esc(evalCand(c,SLA,T()).stageName)}</p>
- <div class="form"><label>Status<select name="ketQua">${opt(['Rejected','Withdrawn','Offer declined','Hiring stopped'],'Rejected')}</select></label>
+ <div class="form"><label>Kết quả<select name="ketQua">${optL(['Rejected','Withdrawn','Offer declined','Hiring stopped'],'Rejected')}</select></label>
  <label>Lý do<select name="lyDoLoai" required><option value="">Chọn lý do</option>${opt(REASONS,'')}</select></label>
  <label class="full">Ghi chú<textarea name="ghiChu">${esc(c.ghiChu)}</textarea></label></div>
  <div class="acts"><span class="sp"></span><button type="button" id="cancel">Đóng</button><button class="danger" type="submit">Xác nhận loại</button></div>`;
@@ -412,7 +412,7 @@ function renderCands(E){
  E=E||enriched();renderHR(E);
  const R=filtered(E)
   .sort((a,b)=>{const r=s=>s==='Overdue'?0:s==='Due today'?1:s?2:3;return r(a.e.status)-r(b.e.status)||(b.e.wait??-1)-(a.e.wait??-1)||(a.viTri||'').localeCompare(b.viTri||'')});
- $('#cands').innerHTML=R.length?'<thead><tr><th>Họ tên</th><th>Vị trí</th><th>Nguồn</th><th>Khâu hiện tại</th><th>Đang chờ</th><th class="num">Chờ / cam kết</th><th>Tình trạng</th><th>Kết quả</th><th>Ghi chú</th></tr></thead><tbody>'+R.map(x=>`<tr class="click" data-id="${x.id}"><td><b>${esc(x.ten||'(chưa có tên)')}</b>${x.w.length?' <span class="tag chk" title="'+esc(x.w.join('; '))+'">Cần kiểm tra</span>':''}</td><td>${esc(x.viTri)}</td><td>${esc(x.nguon)}</td><td>${esc(x.e.stageName)}</td><td>${x.e.owner}</td><td class="num">${x.e.wait!=null?x.e.wait+' / '+x.e.commit+' ngày':''}</td><td>${tagStatus(x.e.status)}</td><td>${esc(x.ketQua)}</td><td>${esc(x.ghiChu)}</td></tr>`).join('')+`</tbody>`:`<tbody><tr><td class="empty" data-l="">${C.length?'Không có hồ sơ khớp bộ lọc.':'Chưa có ứng viên. Bấm Thêm ứng viên hoặc nhập từ file Excel.'}</td></tr></tbody>`;
+ $('#cands').innerHTML=R.length?'<thead><tr><th>Họ tên</th><th>Vị trí</th><th>Nguồn</th><th>Khâu hiện tại</th><th>Đang chờ</th><th class="num">Chờ / cam kết</th><th>Tình trạng</th><th>Kết quả</th><th>Ghi chú</th></tr></thead><tbody>'+R.map(x=>`<tr class="click" data-id="${x.id}"><td><b>${esc(x.ten||'(chưa có tên)')}</b>${x.w.length?' <span class="tag chk" title="'+esc(x.w.join('; '))+'">Cần kiểm tra</span>':''}</td><td>${esc(x.viTri)}</td><td>${esc(x.nguon)}</td><td>${esc(x.e.stageName)}</td><td>${x.e.owner}</td><td class="num">${x.e.wait!=null?x.e.wait+' / '+x.e.commit+' ngày':''}</td><td>${tagStatus(x.e.status)}</td><td>${esc(L(x.ketQua))}</td><td>${esc(x.ghiChu)}</td></tr>`).join('')+`</tbody>`:`<tbody><tr><td class="empty" data-l="">${C.length?'Không có hồ sơ khớp bộ lọc.':'Chưa có ứng viên. Bấm Thêm ứng viên hoặc nhập từ file Excel.'}</td></tr></tbody>`;
 }
 function renderPoss(PE){
  PE=PE||P.map(p=>({...p,e:evalPos(p,C,T())}));
@@ -420,7 +420,7 @@ function renderPoss(PE){
  const q=$('#qp').value.toLowerCase(),fk=$('#fKhoi').value,fs=$('#fPStatus').value;
  const ord={'Delayed':0,'Open':1,'Not opened':2,'Filled':3,'Closed':4};
  const R=PE.filter(p=>(!q||[p.ten,p.hm,p.phong].join(' ').toLowerCase().includes(q))&&(!fk||p.khoi===fk)&&(!fs||p.e.status===fs)).sort((a,b)=>(a.uuTien==='P0 Gấp'?0:1)-(b.uuTien==='P0 Gấp'?0:1)||ord[a.e.status]-ord[b.e.status]||(b.e.days??0)-(a.e.days??0));
- $('#poss').innerHTML=R.length?'<thead><tr><th>Vị trí</th><th>Khối · Phòng</th><th>Hiring manager</th><th class="num">Cần</th><th class="num">CV</th><th class="num">Phỏng vấn</th><th class="num">Thư mời</th><th class="num">Nhận việc</th><th class="num">Ngày đã mở</th><th>Ưu tiên</th><th>Tình trạng</th></tr></thead><tbody>'+R.map(p=>`<tr class="click" data-pid="${p.id}"><td><b>${esc(p.ten)}</b>${p.cap?' <span class="note">'+esc(p.cap)+'</span>':''}</td><td>${esc(p.khoi)}${p.phong?' · '+esc(p.phong):''}</td><td>${esc(p.hm)}</td><td class="num">${p.e.need}</td><td class="num">${p.e.cv}</td><td class="num">${p.e.pv}</td><td class="num">${p.e.thu}</td><td class="num">${p.e.hired}${p.e.upcoming?' +'+p.e.upcoming:''}</td><td class="num">${p.e.days??''}</td><td>${p.uuTien==='P0 Gấp'?'<span class="tag p0">P0 Gấp</span>':esc(p.uuTien)}</td><td>${tagPos(p.e.status)}</td></tr>`).join('')+'</tbody>':`<tbody><tr><td class="empty" data-l="">${P.length?'Không có vị trí khớp bộ lọc.':'Chưa có vị trí nào.'}</td></tr></tbody>`;
+ $('#poss').innerHTML=R.length?'<thead><tr><th>Vị trí</th><th>Khối · Phòng</th><th>Quản lý trực tiếp</th><th class="num">Cần</th><th class="num">CV</th><th class="num">Phỏng vấn</th><th class="num">Thư mời</th><th class="num">Nhận việc</th><th class="num">Ngày đã mở</th><th>Ưu tiên</th><th>Tình trạng</th></tr></thead><tbody>'+R.map(p=>`<tr class="click" data-pid="${p.id}"><td><b>${esc(p.ten)}</b>${p.cap?' <span class="note">'+esc(p.cap)+'</span>':''}</td><td>${esc(p.khoi)}${p.phong?' · '+esc(p.phong):''}</td><td>${esc(p.hm)}</td><td class="num">${p.e.need}</td><td class="num">${p.e.cv}</td><td class="num">${p.e.pv}</td><td class="num">${p.e.thu}</td><td class="num">${p.e.hired}${p.e.upcoming?' +'+p.e.upcoming:''}</td><td class="num">${p.e.days??''}</td><td>${p.uuTien==='P0 Gấp'?'<span class="tag p0">P0 Gấp</span>':esc(p.uuTien)}</td><td>${tagPos(p.e.status)}</td></tr>`).join('')+'</tbody>':`<tbody><tr><td class="empty" data-l="">${P.length?'Không có vị trí khớp bộ lọc.':'Chưa có vị trí nào.'}</td></tr></tbody>`;
 }
 function renderSla(){
  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#slaT'))return;
@@ -428,6 +428,7 @@ function renderSla(){
 }
 /* ---------- hộp thoại sửa ---------- */
 const dlg=$('#dlg'),form=$('#dlgForm');
+const optL=(arr,v)=>(arr.includes(v)||!v?'':`<option value="${esc(v)}" selected>${esc(L(v))}</option>`)+arr.map(o=>`<option value="${esc(o)}" ${o===v?'selected':''}>${esc(L(o))}</option>`).join('');
 const opt=(arr,v)=>(arr.includes(v)||!v?'':`<option selected>${esc(v)}</option>`)+arr.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('');
 function openCand(id){
  const c=id?C.find(x=>x.id===id):{viTri:$('#fPos').value,ten:'',nguon:'',dates:{nhanCV:T()},ketQua:'In progress',ghiChu:''};if(!c)return;
@@ -437,8 +438,8 @@ function openCand(id){
  <div class="form"><label>Họ tên ứng viên<input name="ten" value="${esc(c.ten)}" required></label>
  <label>Vị trí tuyển dụng<select name="viTri" required><option value="">Chọn vị trí</option>${opt(posNames,c.viTri)}</select></label>
  <label>Nguồn CV<select name="nguon"><option value=""></option>${opt(SOURCES,c.nguon)}</select></label>
- <label>Status<select name="ketQua"><option value=""></option>${opt(RESULTS,c.ketQua)}</select></label>
- <label>Lý do (nếu Rejected / Withdrawn / Offer declined)<select name="lyDoLoai"><option value=""></option>${opt(REASONS,c.lyDoLoai||'')}</select></label>
+ <label>Kết quả<select name="ketQua"><option value=""></option>${optL(RESULTS,c.ketQua)}</select></label>
+ <label>Lý do (nếu Không đạt / Ứng viên rút / Từ chối offer)<select name="lyDoLoai"><option value=""></option>${opt(REASONS,c.lyDoLoai||'')}</select></label>
  <label>SĐT hoặc email<input name="lienHe" value="${esc(c.lienHe)}"></label>
  <label>Link CV<input name="linkCV" type="url" value="${esc(c.linkCV)}">${c.linkCV&&/^https?:/.test(c.linkCV)?`<a href="${esc(c.linkCV)}" target="_blank" rel="noopener">Mở CV</a>`:''}</label></div>
  <h3 style="margin-top:18px">Các mốc ngày</h3><p class="note">Chỉ cần điền ngày, khâu hiện tại và tình trạng tự tính.</p>
@@ -461,7 +462,7 @@ function openPos(id){
  <div class="form"><label class="full">Vị trí tuyển dụng<input name="ten" value="${esc(p.ten)}" required></label>
  <label>Khối<input name="khoi" list="khoiL" value="${esc(p.khoi)}"><datalist id="khoiL">${[...new Set([...KHOI,...P.map(x=>x.khoi)].filter(Boolean))].map(k=>`<option value="${esc(k)}">`).join('')}</datalist></label>
  <label>Phòng, bộ phận<input name="phong" value="${esc(p.phong)}"></label><label>Cấp<input name="cap" value="${esc(p.cap)}"></label>
- <label>Cần tuyển<input name="canTuyen" type="number" min="0" value="${p.canTuyen??''}"></label><label>Hiring manager<input name="hm" value="${esc(p.hm)}"></label>
+ <label>Cần tuyển<input name="canTuyen" type="number" min="0" value="${p.canTuyen??''}"></label><label>Quản lý trực tiếp<input name="hm" value="${esc(p.hm)}"></label>
  <label>Lý do tuyển<select name="lyDo"><option value=""></option>${opt(['Tuyển mới','Tuyển thay thế'],p.lyDo)}</select></label>
  <label>Mức ưu tiên<select name="uuTien"><option value=""></option>${opt(PRIORITIES,p.uuTien)}</select></label>
  <label>Ngày mở tuyển<input type="date" name="ngayMo" value="${p.ngayMo||''}"></label><label>Ngày cần nhận việc<input type="date" name="ngayCanNhan" value="${p.ngayCanNhan||''}"></label>
@@ -507,8 +508,8 @@ async function doImport(replace){
 $('#exportX').onclick=async()=>{
  try{await loadXLSX();
   const today=T(),E=enriched();const wb=XLSX.utils.book_new();
-  const pv=P.map(p=>{const e=evalPos(p,C,today);return {'Vị trí tuyển dụng':p.ten,'Khối':p.khoi,'Phòng, bộ phận':p.phong,'Cấp':p.cap,'Cần tuyển':e.need,'Hiring manager':p.hm,'Lý do tuyển':p.lyDo,'Ngày mở tuyển':fmt(p.ngayMo),'JD':p.jd?'x':'','Ngày cần nhận việc':fmt(p.ngayCanNhan),'Mức ưu tiên':p.uuTien,'Ngày đóng job':fmt(p.ngayDong),'Số CV':e.cv,'Đã phỏng vấn':e.pv,'Đã gửi thư mời':e.thu,'Đã nhận việc':e.hired,'Sắp nhận việc':e.upcoming,'Số ngày đã mở':e.days??'','Tình trạng':e.status,'Ghi chú':p.ghiChu}});
-  const cv=E.map(x=>{const r={'Vị trí tuyển dụng':x.viTri,'Họ tên ứng viên':x.ten,'Nguồn CV':x.nguon};DATES.forEach(f=>r[f.label]=fmt(x.dates&&x.dates[f.k]));Object.assign(r,{'Status':x.ketQua,'Lý do':x.lyDoLoai||'','Loại tại khâu':x.loaiTai||'','Liên hệ':x.lienHe||'','Link CV':x.linkCV||'','Khâu hiện tại':x.e.stageName,'Đang chờ ai':x.e.owner,'Số ngày chờ':x.e.wait??'','Cam kết (ngày)':x.e.commit??'','Tình trạng':x.e.status,'Ghi chú, lý do':x.ghiChu});return r});
+  const pv=P.map(p=>{const e=evalPos(p,C,today);return {'Vị trí tuyển dụng':p.ten,'Khối':p.khoi,'Phòng, bộ phận':p.phong,'Cấp':p.cap,'Cần tuyển':e.need,'Quản lý trực tiếp':p.hm,'Lý do tuyển':p.lyDo,'Ngày mở tuyển':fmt(p.ngayMo),'JD':p.jd?'x':'','Ngày cần nhận việc':fmt(p.ngayCanNhan),'Mức ưu tiên':p.uuTien,'Ngày đóng job':fmt(p.ngayDong),'Số CV':e.cv,'Đã phỏng vấn':e.pv,'Đã gửi thư mời':e.thu,'Đã nhận việc':e.hired,'Sắp nhận việc':e.upcoming,'Số ngày đã mở':e.days??'','Tình trạng':e.status,'Ghi chú':p.ghiChu}});
+  const cv=E.map(x=>{const r={'Vị trí tuyển dụng':x.viTri,'Họ tên ứng viên':x.ten,'Nguồn CV':x.nguon};DATES.forEach(f=>r[f.label]=fmt(x.dates&&x.dates[f.k]));Object.assign(r,{'Kết quả':L(x.ketQua),'Lý do':x.lyDoLoai||'','Loại tại khâu':x.loaiTai||'','Liên hệ':x.lienHe||'','Link CV':x.linkCV||'','Khâu hiện tại':x.e.stageName,'Đang chờ ai':x.e.owner,'Số ngày chờ':x.e.wait??'','Cam kết (ngày)':x.e.commit??'','Tình trạng':x.e.status,'Ghi chú, lý do':x.ghiChu});return r});
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pv),'Vị trí đang tuyển');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cv),'Tracking CV');
   const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`AVES tuyen dung ${today}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
@@ -541,7 +542,7 @@ const views=['tong-quan','ung-vien','bang-khau','vi-tri','cai-dat','nguoi-dung']
 function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'tong-quan';views.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#candTools').hidden=!['ung-vien','bang-khau'].includes(v)}
 addEventListener('hashchange',route);route();renderAll();
 /* ---------- người dùng ---------- */
-const ROLE={admin:'Admin',editor:'Editor',viewer:'Viewer'};
+const ROLE={admin:'Quản trị',editor:'Biên tập',viewer:'Chỉ xem'};
 function renderMembers(){
  $('#memT').innerHTML='<thead><tr><th>Email</th><th>Quyền</th><th></th></tr></thead><tbody>'+M.map(m=>`<tr><td>${esc(m.email)}</td><td><select data-mrole="${esc(m.email)}" ${m.email===me?'disabled':''} aria-label="Quyền">${Object.keys(ROLE).map(k=>`<option value="${k}" ${k===m.role?'selected':''}>${ROLE[k]}</option>`).join('')}</select></td><td>${m.email===me?'<span class="note">Bạn</span>':`<button type="button" class="danger" data-mdel="${esc(m.email)}">Xoá</button>`}</td></tr>`).join('')+'</tbody>';
 }
@@ -569,7 +570,7 @@ async function start(session){
  const {data,error}=await sb.from('members').select('role').eq('email',me).maybeSingle();
  if(error||!data){showLogin(`Tài khoản ${me} chưa được cấp quyền dùng app. Hãy nhờ quản trị viên (phòng Nhân sự) thêm email này.`);$('#oauthBtns').innerHTML='<button type="button" id="outBtn">Đăng xuất để dùng email khác</button>';$('#outBtn').onclick=()=>sb.auth.signOut().then(()=>location.reload());$('#loginForm').hidden=true;return}
  started=true;role=data.role;canWrite=role!=='viewer';$('#login').hidden=true;
- document.body.classList.toggle('ro',!canWrite);if(!canWrite)setStatus('Bạn đang ở quyền Viewer: chỉ xem, không thêm hoặc sửa được dữ liệu.');
+ document.body.classList.toggle('ro',!canWrite);if(!canWrite)setStatus('Bạn đang ở quyền Chỉ xem: không thêm hoặc sửa được dữ liệu.');
  $('#who').innerHTML=`<span>${esc(me)} · ${ROLE[role]}</span><button type="button" id="logout">Đăng xuất</button>`;$('#logout').onclick=()=>sb.auth.signOut().then(()=>location.reload());
  $('#navUsers').hidden=role!=='admin';if(role==='admin'){loadMembers()}
  db=createStore(sb);
