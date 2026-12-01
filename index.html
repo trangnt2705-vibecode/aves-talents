@@ -94,6 +94,9 @@ dialog::backdrop{background:rgba(8,20,36,.55)}
 .login .box h1{font-size:30px;margin-bottom:6px}.login .box form{display:grid;gap:10px;margin-top:18px}
 .who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}.who button{min-height:36px;padding:6px 12px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
 .ro #addCand,.ro #addPos,.ro #quickCard,.ro [data-act],.ro [data-next],.ro #impCard,.ro #saveSla,.ro #dlgForm button[type=submit],.ro #del,.ro #nextStep{display:none!important}
+.dmy{position:relative;display:flex;gap:6px;align-items:stretch;margin-top:4px}.dmy input.t{flex:1;margin:0}
+.dmy button{min-height:44px;padding:0 12px;flex:none;font-size:18px;line-height:1}
+.dmy input[type=date]{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-height:0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .empty{padding:28px;text-align:center;color:var(--mute)}
@@ -102,6 +105,31 @@ ul.w{margin:6px 0;padding-left:20px;font-size:13px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute);white-space:normal}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.5em}nav a{padding:10px 11px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+/* Ô ngày hiển thị dd/mm/yyyy cho mọi trình duyệt; ô date gốc ẩn giữ giá trị yyyy-mm-dd cho form */
+(()=>{const VD=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),RD=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'required');
+const p2=n=>String(n).padStart(2,'0');
+const toDMY=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'';
+const toISO=t=>{t=(t||'').trim();if(!t)return '';let m=t.match(/^(\d{1,2})[\/.\-\s](\d{1,2})[\/.\-\s](\d{2}|\d{4})$/)||t.match(/^(\d{2})(\d{2})(\d{4})$/);if(!m)return null;let [_,d,mo,y]=m;y=+y<100?2000+ +y:+y;d=+d;mo=+mo;const dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;return y+'-'+p2(mo)+'-'+p2(d)};
+function enhance(n){if(n._dmy)return;n._dmy=1;const w=document.createElement('span');w.className='dmy';const t=document.createElement('input');t.type='text';t.className='t';t.placeholder='dd/mm/yyyy';t.inputMode='numeric';t.autocomplete='off';if(n.id){t.id=n.id+'_t'}
+ const lab=n.closest('label');const b=document.createElement('button');b.type='button';b.textContent='📅';b.title='Chọn trên lịch';b.setAttribute('aria-label','Chọn ngày trên lịch');
+ n.parentNode.insertBefore(w,n);w.append(t,b,n);
+ const sync=()=>{t.value=toDMY(VD.get.call(n));t.setCustomValidity('')};
+ Object.defineProperty(n,'value',{configurable:true,get(){return VD.get.call(this)},set(v){VD.set.call(this,v);sync()}});
+ Object.defineProperty(n,'required',{configurable:true,get(){return t.required},set(v){t.required=!!v}});
+ t.required=RD.get.call(n);RD.set.call(n,false);
+ sync();
+ const commit=()=>{const iso=toISO(t.value);if(iso===null){t.setCustomValidity('Nhập ngày theo dạng dd/mm/yyyy');t.reportValidity();return}t.setCustomValidity('');if(iso!==VD.get.call(n)){VD.set.call(n,iso);n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}))}t.value=toDMY(iso)};
+ t.addEventListener('change',commit);t.addEventListener('blur',commit);t.addEventListener('input',()=>{const iso=toISO(t.value);t.setCustomValidity(iso===null&&t.value.length>=8?'Nhập ngày theo dạng dd/mm/yyyy':'');if(iso&&iso!==VD.get.call(n)){VD.set.call(n,iso);n.dispatchEvent(new Event('input',{bubbles:true}))}});
+ n.addEventListener('change',sync);n.addEventListener('input',()=>{if(document.activeElement!==t)sync()});
+ b.addEventListener('click',()=>{try{n.showPicker()}catch(e){n.style.pointerEvents='auto';n.focus();n.click()}});
+ if(lab)lab.addEventListener('click',e=>{if(e.target===lab){e.preventDefault();t.focus()}});
+ n.tabIndex=-1;n.setAttribute('aria-hidden','true');
+}
+const scan=r=>r.querySelectorAll&&r.querySelectorAll('input[type=date]').forEach(enhance);
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1){if(x.matches&&x.matches('input[type=date]'))enhance(x);scan(x)}}))).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',()=>scan(document));})();
+</script>
 </head>
 <body>
 <header class="band">
