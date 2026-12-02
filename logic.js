@@ -134,6 +134,8 @@ function monthStats(ym,P,C,today){
  const names=new Set(open.map(p=>p.ten));const need=open.reduce((s,p)=>s+(+p.canTuyen||0),0);
  const cut=end<today?end:today;
  const hiredCum=C.filter(c=>names.has(c.viTri)&&c.dates&&c.dates.nhanViec&&c.dates.nhanViec<=cut&&!CLOSED.includes(c.ketQua)).length;
- return {opened:P.filter(p=>inM(p.ngayMo)).reduce((s,p)=>s+(+p.canTuyen||0),0),need,cv:has('nhanCV'),hrpv:has('hrLoc'),pv:has('pvCM'),thu:has('guiThu'),hired:has('nhanViec'),hiredCum,fill:need?Math.min(1,hiredCum/need):null};
+ const ys=y+'-01-01',cut2=end<today?end:today,inY=v=>v&&v>=ys&&v<=cut2,anyIn=(c,f)=>c.dates&&Object.values(c.dates).some(f),hasY=k=>C.filter(c=>c.dates&&inY(c.dates[k])).length;
+ const proc=C.filter(c=>anyIn(c,inM)).length,procY=C.filter(c=>anyIn(c,inY)).length;
+ return {proc,procY,cvY:hasY('nhanCV'),hrpvY:hasY('hrLoc'),pvY:hasY('pvCM'),thuY:hasY('guiThu'),hiredY:hasY('nhanViec'),opened:P.filter(p=>inM(p.ngayMo)).reduce((s,p)=>s+(+p.canTuyen||0),0),need,cv:has('nhanCV'),hrpv:has('hrLoc'),pv:has('pvCM'),thu:has('guiThu'),hired:has('nhanViec'),hiredCum,fill:need?Math.min(1,hiredCum/need):null};
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{checkCand,monthStats});

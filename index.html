@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded',()=>scan(document));})();
    <div class="card"><h2>Hiệu quả nguồn CV</h2><div class="scroll"><table id="bysource"></table></div><p class="note">Qua CM: đã phỏng vấn chuyên môn. Ra người: đã nhận hoặc đã chốt ngày nhận việc.</p></div>
    <div class="card"><h2>Thời gian thực tế mỗi khâu</h2><div id="stageTime"></div><p class="note">Trung bình ngày làm việc giữa hai mốc liên tiếp / cam kết. Cam là chậm hơn cam kết.</p></div>
    <div class="card"><h2>Lý do loại và từ chối</h2><div id="reasons"></div></div>
-   <div class="card wide"><h2>Tiến độ theo tháng</h2><div class="scroll"><table id="monthT"></table></div><p class="note">Tổng headcount đang mở: số cần tuyển của các vị trí đã mở và chưa đóng trong tháng. Offer: số thư mời đã gửi. Onboard luỹ tiến: số người đã đi làm của các vị trí đó tính đến cuối tháng. Tỷ lệ lấp đầy = Onboard luỹ tiến / Tổng headcount đang mở.</p></div>
+   <div class="card wide"><div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Tiến độ theo tháng</h2><select id="monthMode" style="width:auto" aria-label="Cách tính"><option value="month">Số trong từng tháng</option><option value="cum">Cộng dồn từ đầu năm</option></select></div><div class="scroll"><table id="monthT"></table></div><p class="note">UV process: số ứng viên có ít nhất một mốc xử lý (nhận CV, phỏng vấn, offer, nhận việc…) trong kỳ, mỗi người tính một lần. Chế độ cộng dồn tính từ 01/01 đến cuối tháng đó. Tổng headcount đang mở: số cần tuyển của các vị trí đã mở và chưa đóng trong tháng. Offer: số thư mời đã gửi. Onboard luỹ tiến: số người đã đi làm của các vị trí đó tính đến cuối tháng. Tỷ lệ lấp đầy = Onboard luỹ tiến / Tổng headcount đang mở.</p></div>
    <div class="card wide"><h2>Hồ sơ cần xử lý ngay</h2><div class="scroll"><table class="stack" id="urgent"></table></div></div>
   </div>
  </section>
@@ -327,7 +327,8 @@ function renderAll(){
  const months=[];{const d=new Date();for(let i=3;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(x.getFullYear()+'-'+pad(x.getMonth()+1))}}
  const MS=months.map(m=>monthStats(m,P,C,today));
  const mrow=(l,f)=>`<tr><td>${l}</td>${MS.map(f).map(v=>`<td class="num">${v}</td>`).join('')}</tr>`;
- $('#monthT').innerHTML='<thead><tr><th>Chỉ số</th>'+months.map(m=>`<th class="num">Tháng ${+m.slice(5)}/${m.slice(0,4)}</th>`).join('')+'</tr></thead><tbody>'+mrow('Tổng headcount đang mở',x=>x.need)+mrow('Headcount mở mới trong tháng',x=>x.opened)+mrow('HR phỏng vấn',x=>x.hrpv)+mrow('Chuyên môn phỏng vấn',x=>x.pv)+mrow('Offer',x=>x.thu)+mrow('Onboard',x=>x.hired)+mrow('Onboard luỹ tiến',x=>x.hiredCum)+mrow('Còn lại cần tuyển',x=>Math.max(0,x.need-x.hiredCum))+mrow('Tỷ lệ lấp đầy',x=>x.fill==null?'':Math.round(x.fill*100)+'%')+'</tbody>';
+ const cum=$('#monthMode').value==='cum',V=(a,b)=>x=>cum?x[b]:x[a];
+ $('#monthT').innerHTML='<thead><tr><th>Chỉ số</th>'+months.map(m=>`<th class="num">Tháng ${+m.slice(5)}/${m.slice(0,4)}</th>`).join('')+'</tr></thead><tbody>'+mrow('Tổng headcount đang mở',x=>x.need)+mrow('Headcount mở mới trong tháng',x=>x.opened)+mrow(cum?'UV đã process (cộng dồn)':'UV process trong tháng',V('proc','procY'))+mrow('HR phỏng vấn',V('hrpv','hrpvY'))+mrow('Chuyên môn phỏng vấn',V('pv','pvY'))+mrow('Offer',V('thu','thuY'))+mrow('Onboard',V('hired','hiredY'))+mrow('Onboard luỹ tiến',x=>x.hiredCum)+mrow('Còn lại cần tuyển',x=>Math.max(0,x.need-x.hiredCum))+mrow('Tỷ lệ lấp đầy',x=>x.fill==null?'':Math.round(x.fill*100)+'%')+'</tbody>';
  // kiểm tra dữ liệu
  const WL=E.filter(x=>x.w.length);
  $('#checkT').innerHTML=WL.length?'<thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Vấn đề</th></tr></thead><tbody>'+WL.map(x=>`<tr class="click" data-id="${x.id}"><td>${esc(x.ten||'(chưa có tên)')}</td><td>${esc(x.viTri)}</td><td>${x.w.map(esc).join('<br>')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty" data-l="">Không phát hiện vấn đề nào.</td></tr></tbody>';
@@ -534,6 +535,7 @@ bd.addEventListener('dragleave',ev=>{const c=ev.target.closest('.col');if(c&&!c.
 bd.addEventListener('drop',ev=>{const c=ev.target.closest('.col');if(!c)return;ev.preventDefault();c.classList.remove('over');const id=ev.dataTransfer.getData('text/plain');if(id)moveTo(id,c.dataset.stage)});
 bd.addEventListener('click',ev=>{const b=ev.target.closest('[data-next]');if(b){ev.stopPropagation();const c=C.find(x=>x.id===b.dataset.next);if(c)moveTo(c.id);return}const k=ev.target.closest('.kc');if(k)openCand(k.dataset.id)});
 bd.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.classList.contains('kc'))openCand(ev.target.dataset.id)});
+$('#monthMode').addEventListener('change',()=>renderAll());
 ['#qp','#fKhoi','#fPStatus'].forEach(s=>$(s).addEventListener('input',()=>renderPoss()));
 $('#addCand').onclick=()=>openCand(null);$('#addPos').onclick=()=>openPos(null);
 document.addEventListener('click',ev=>{const tr=ev.target.closest('tr.click');if(!tr)return;if(tr.dataset.id)openCand(tr.dataset.id);else if(tr.dataset.pid)openPos(tr.dataset.pid)});
