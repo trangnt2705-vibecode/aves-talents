@@ -64,7 +64,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:light-dark(#f4f6e0
 .tag.p0{background:light-dark(#ffe6d5,#4a2a12);color:light-dark(#b34a00,#ffb27a)}.tag.done{background:light-dark(#dff3e8,#173d2b);color:var(--ok)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px;width:100%}
-.tools input,.tools select{width:auto;flex:1 1 170px}
+.tools input,.tools select{width:auto;flex:1 1 180px;max-width:280px}
 textarea{min-height:70px;resize:vertical}
 button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;background:light-dark(#e9ebf2,#232a4a);color:var(--ink)}
 button.pri{background:var(--lime);color:#1f2643}button.pri:hover{filter:brightness(.95)}button.danger{background:transparent;color:var(--org);border:1px solid var(--org)}
@@ -170,6 +170,7 @@ document.addEventListener('DOMContentLoaded',()=>scan(document));})();
    <select id="fOwner" aria-label="Lọc bên đang giữ"><option value="">Mọi bên đang giữ</option><option>Nhân sự</option><option>Phòng chuyên môn</option><option>CEO</option><option>Ứng viên</option></select>
    <select id="fStage" aria-label="Lọc khâu"></select>
    <select id="fStatus" aria-label="Lọc tình trạng"><option value="">Mọi tình trạng</option><option value="Overdue">Trễ hạn</option><option value="Due today">Đến hạn hôm nay</option><option value="On track">Đúng hạn</option><option value="open">Đang mở</option><option value="warn">Cần kiểm tra dữ liệu</option></select>
+   <select id="fResult" aria-label="Lọc kết quả"></select>
    <button class="pri" id="addCand">Thêm ứng viên</button>
  </div>
  <section id="v-ung-vien" hidden>
@@ -339,9 +340,10 @@ function filtered(E){
  fillSelect($('#fPos'),[...new Set([...P.map(p=>p.ten),...C.map(c=>c.viTri)].filter(Boolean))].sort(),'Mọi vị trí');
  fillSelect($('#fHM'),[...new Set(P.map(p=>p.hm).filter(Boolean))].sort(),'Mọi quản lý trực tiếp');
  fillSelect($('#fStage'),STAGES.map(s=>s.name),'Mọi khâu');
- const q=$('#q').value.toLowerCase(),fp=$('#fPos').value,fs=$('#fStage').value,ft=$('#fStatus').value,fo=$('#fOwner').value,fh=$('#fHM').value;
+ {const fr=$('#fResult');if(!fr.options.length)fr.innerHTML='<option value="">Mọi kết quả</option>'+RESULTS.map(r=>`<option value="${r}">${L(r)}</option>`).join('')}
+ const q=$('#q').value.toLowerCase(),fp=$('#fPos').value,fs=$('#fStage').value,ft=$('#fStatus').value,fo=$('#fOwner').value,fh=$('#fHM').value,fr=$('#fResult').value;
  const hmPos=fh?new Set(P.filter(p=>p.hm===fh).map(p=>p.ten)):null;
- return E.filter(x=>(!q||[x.ten,x.viTri,x.ghiChu,x.nguon].join(' ').toLowerCase().includes(q))&&(!fp||x.viTri===fp)&&(!hmPos||hmPos.has(x.viTri))&&(!fo||x.e.owner===fo)&&(!fs||x.e.stageName===fs)&&(!ft||(ft==='open'?!['xong','dong'].includes(x.e.stage):ft==='warn'?x.w.length:x.e.status===ft)));
+ return E.filter(x=>(!q||[x.ten,x.viTri,x.ghiChu,x.nguon].join(' ').toLowerCase().includes(q))&&(!fp||x.viTri===fp)&&(!hmPos||hmPos.has(x.viTri))&&(!fr||(x.ketQua||'In progress')===fr)&&(!fo||x.e.owner===fo)&&(!fs||x.e.stageName===fs)&&(!ft||(ft==='open'?!['xong','dong'].includes(x.e.stage):ft==='warn'?x.w.length:x.e.status===ft)));
 }
 function renderBoard(E){
  const R=filtered(E||enriched()),cols=STAGES.filter(s=>!['xong','dong'].includes(s.k));
@@ -517,7 +519,7 @@ $('#exportX').onclick=async()=>{
  }catch(e){if(e&&e.code!=='cancelled'&&e.code!=='declined')toast('Không xuất được file: '+(e&&e.message||e))}};
 /* ---------- sự kiện ---------- */
 $('#saveSla').onclick=async()=>{const o={};document.querySelectorAll('#slaT input').forEach(i=>o[i.dataset.k]=Math.max(0,+i.value||0));if(await write(()=>db.doc('settings/sla').set(o)))toast('Đã lưu cam kết')};
-['#q','#fPos','#fStage','#fStatus','#fOwner','#fHM'].forEach(s=>$(s).addEventListener('input',()=>{const E=enriched();renderCands(E);renderBoard(E);try{localStorage.setItem('aves-f',JSON.stringify({o:$('#fOwner').value,h:$('#fHM').value}))}catch(e){}}));
+['#q','#fPos','#fStage','#fStatus','#fResult','#fOwner','#fHM'].forEach(s=>$(s).addEventListener('input',()=>{const E=enriched();renderCands(E);renderBoard(E);try{localStorage.setItem('aves-f',JSON.stringify({o:$('#fOwner').value,h:$('#fHM').value}))}catch(e){}}));
 try{const m=JSON.parse(localStorage.getItem('aves-f')||'{}');if(m.o)$('#fOwner').value=m.o;if(m.h){$('#fHM').innerHTML=`<option>${esc(m.h)}</option>`;$('#fHM').value=m.h}}catch(e){}
 $('#quick').addEventListener('submit',async ev=>{ev.preventDefault();const f=new FormData(ev.target);
  const names=String(f.get('ten')).split(/\n+/).map(x=>x.trim()).filter(Boolean);if(!names.length||!f.get('viTri'))return;
