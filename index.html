@@ -97,6 +97,7 @@ dialog::backdrop{background:rgba(8,20,36,.55)}
 .dmy{position:relative;display:flex;gap:6px;align-items:stretch;margin-top:4px}.dmy input.t{flex:1;margin:0}
 .dmy button{min-height:44px;padding:0 12px;flex:none;font-size:18px;line-height:1}
 .dmy input[type=date]{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-height:0}
+.ed #kpis,.ed #nav a[data-v=tong-quan],.ed #v-tong-quan{display:none!important}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .empty{padding:28px;text-align:center;color:var(--mute)}
@@ -217,7 +218,7 @@ document.addEventListener('DOMContentLoaded',()=>scan(document));})();
   <div class="grid">
    <div class="card"><h2>Thêm người dùng</h2><p class="note">Người dùng đăng nhập bằng đúng email này (Google, Microsoft hoặc link gửi qua email).</p>
     <form id="memForm" class="form"><label class="full">Email<input name="email" type="email" required placeholder="ten@aves.tech"></label>
-     <label class="full">Quyền<select name="role"><option value="editor">Biên tập: nhập và sửa dữ liệu</option><option value="viewer">Chỉ xem</option><option value="admin">Quản trị: toàn quyền, quản lý người dùng</option></select></label>
+     <label class="full">Quyền<select name="role"><option value="editor">Biên tập: nhập và sửa dữ liệu, không xem dashboard</option><option value="viewer">Chỉ xem</option><option value="admin">Quản trị: toàn quyền, quản lý người dùng</option></select></label>
      <div class="acts full" style="margin-top:0"><button class="pri" type="submit">Thêm</button></div></form></div>
    <div class="card"><h2>Danh sách người dùng</h2><div class="scroll"><table class="stack" id="memT"></table></div></div>
   </div>
@@ -543,7 +544,7 @@ $('#addCand').onclick=()=>openCand(null);$('#addPos').onclick=()=>openPos(null);
 document.addEventListener('click',ev=>{const tr=ev.target.closest('tr.click');if(!tr)return;if(tr.dataset.id)openCand(tr.dataset.id);else if(tr.dataset.pid)openPos(tr.dataset.pid)});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const tr=ev.target.closest&&ev.target.closest('tr.click');if(tr)tr.click()}});
 const views=['tong-quan','ung-vien','bang-khau','vi-tri','cai-dat','nguoi-dung'];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'tong-quan';views.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#candTools').hidden=!['ung-vien','bang-khau'].includes(v)}
+function route(){const noDash=role==='editor';let v=views.includes(location.hash.slice(1))?location.hash.slice(1):(noDash?'ung-vien':'tong-quan');if(noDash&&v==='tong-quan')v='ung-vien';views.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#candTools').hidden=!['ung-vien','bang-khau'].includes(v)}
 addEventListener('hashchange',route);route();renderAll();
 /* ---------- người dùng ---------- */
 const ROLE={admin:'Quản trị',editor:'Biên tập',viewer:'Chỉ xem'};
@@ -573,7 +574,7 @@ async function start(session){
  if(started)return;me=(session.user.email||'').toLowerCase();
  const {data,error}=await sb.from('members').select('role').eq('email',me).maybeSingle();
  if(error||!data){showLogin(`Tài khoản ${me} chưa được cấp quyền dùng app. Hãy nhờ quản trị viên (phòng Nhân sự) thêm email này.`);$('#oauthBtns').innerHTML='<button type="button" id="outBtn">Đăng xuất để dùng email khác</button>';$('#outBtn').onclick=()=>sb.auth.signOut().then(()=>location.reload());$('#loginForm').hidden=true;return}
- started=true;role=data.role;canWrite=role!=='viewer';$('#login').hidden=true;
+ started=true;role=data.role;canWrite=role!=='viewer';document.body.classList.toggle('ed',role==='editor');route();$('#login').hidden=true;
  document.body.classList.toggle('ro',!canWrite);if(!canWrite)setStatus('Bạn đang ở quyền Chỉ xem: không thêm hoặc sửa được dữ liệu.');
  $('#who').innerHTML=`<span>${esc(me)} · ${ROLE[role]}</span><button type="button" id="logout">Đăng xuất</button>`;$('#logout').onclick=()=>sb.auth.signOut().then(()=>location.reload());
  $('#navUsers').hidden=role!=='admin';if(role==='admin'){loadMembers()}
