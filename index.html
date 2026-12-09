@@ -98,6 +98,11 @@ dialog::backdrop{background:rgba(8,20,36,.55)}
 .dmy button{min-height:44px;padding:0 12px;flex:none;font-size:18px;line-height:1}
 .dmy input[type=date]{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-height:0}
 .ed #kpis,.ed #nav a[data-v=tong-quan],.ed #v-tong-quan{display:none!important}
+.ms{position:relative;flex:1 1 180px;max-width:280px}.ms summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms summary::-webkit-details-marker{display:none}.ms summary::after{content:'▾';color:var(--mute)}.ms[open] summary{outline:2px solid var(--lime)}
+.ms .msl{position:absolute;z-index:6;top:calc(100% + 4px);left:0;min-width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:grid}
+.ms label{display:flex;gap:8px;align-items:center;padding:8px;border-radius:6px;cursor:pointer;white-space:nowrap}.ms label:hover{background:light-dark(#f1f3f8,#20274a)}.ms input{width:18px;height:18px;min-height:0;margin:0;flex:none;max-width:none;accent-color:var(--navy)}.ms label{justify-content:flex-start}
+.ms .msc{min-height:36px;margin-top:4px;font-size:13px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .empty{padding:28px;text-align:center;color:var(--mute)}
@@ -199,7 +204,8 @@ document.addEventListener('DOMContentLoaded',()=>scan(document));})();
   <div class="tools">
    <input id="qp" type="search" placeholder="Tìm vị trí, quản lý trực tiếp" aria-label="Tìm vị trí">
    <select id="fKhoi" aria-label="Lọc khối"></select>
-   <select id="fPStatus" aria-label="Lọc tình trạng vị trí"><option value="">Mọi tình trạng</option><option value="Open">Đang tuyển</option><option value="Delayed">Chậm</option><option value="Not opened">Chưa mở</option><option value="Filled">Đủ người</option><option value="Closed">Đã đóng</option></select>
+   <select id="fPhong" aria-label="Lọc phòng ban"></select>
+   <details class="ms" id="fPStatus"><summary>Mọi tình trạng</summary><div class="msl"><label><input type="checkbox" value="Open"> Đang tuyển</label><label><input type="checkbox" value="Delayed"> Chậm</label><label><input type="checkbox" value="Not opened"> Chưa mở</label><label><input type="checkbox" value="Filled"> Đủ người</label><label><input type="checkbox" value="Closed"> Đã đóng</label><button type="button" class="msc">Bỏ chọn</button></div></details>
    <button class="pri" id="addPos">Thêm vị trí</button>
   </div>
   <div class="card"><div class="scroll"><table class="stack" id="poss"></table></div></div>
@@ -336,6 +342,10 @@ function renderAll(){
  $('#checkT').innerHTML=WL.length?'<thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Vấn đề</th></tr></thead><tbody>'+WL.map(x=>`<tr class="click" data-id="${x.id}"><td>${esc(x.ten||'(chưa có tên)')}</td><td>${esc(x.viTri)}</td><td>${x.w.map(esc).join('<br>')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty" data-l="">Không phát hiện vấn đề nào.</td></tr></tbody>';
  renderCands(E);renderBoard(E);renderPoss(PE);renderSla();
 }
+const msVals=sel=>[...document.querySelectorAll(sel+' input:checked')].map(i=>i.value);
+function msInit(sel,all,cb){const d=$(sel),sm=d.querySelector('summary');const upd=()=>{const v=[...d.querySelectorAll('input:checked')].map(i=>i.parentElement.textContent.trim());sm.textContent=!v.length?all:v.length<=2?v.join(', '):v.length+' tình trạng';cb()};
+ d.addEventListener('change',upd);d.querySelector('.msc').onclick=()=>{d.querySelectorAll('input').forEach(i=>i.checked=false);upd()};
+ document.addEventListener('click',e=>{if(d.open&&!d.contains(e.target))d.open=false});d.addEventListener('keydown',e=>{if(e.key==='Escape'){d.open=false;sm.focus()}})}
 function fillSelect(el,opts,first){const v=el.value;el.innerHTML=`<option value="">${first}</option>`+opts.map(o=>`<option>${esc(o)}</option>`).join('');if(opts.includes(v))el.value=v}
 function filtered(E){
  fillSelect($('#fPos'),[...new Set([...P.map(p=>p.ten),...C.map(c=>c.viTri)].filter(Boolean))].sort(),'Mọi vị trí');
@@ -421,9 +431,10 @@ function renderCands(E){
 function renderPoss(PE){
  PE=PE||P.map(p=>({...p,e:evalPos(p,C,T())}));
  fillSelect($('#fKhoi'),[...new Set(P.map(p=>p.khoi).filter(Boolean))].sort(),'Mọi khối');
- const q=$('#qp').value.toLowerCase(),fk=$('#fKhoi').value,fs=$('#fPStatus').value;
+ {const k=$('#fKhoi').value;fillSelect($('#fPhong'),[...new Set(P.filter(p=>!k||p.khoi===k).map(p=>p.phong).filter(Boolean))].sort(),'Mọi phòng ban')}
+ const q=$('#qp').value.toLowerCase(),fk=$('#fKhoi').value,fph=$('#fPhong').value,fs=msVals('#fPStatus');
  const ord={'Delayed':0,'Open':1,'Not opened':2,'Filled':3,'Closed':4};
- const R=PE.filter(p=>(!q||[p.ten,p.hm,p.phong].join(' ').toLowerCase().includes(q))&&(!fk||p.khoi===fk)&&(!fs||p.e.status===fs)).sort((a,b)=>(a.uuTien==='P0 Gấp'?0:1)-(b.uuTien==='P0 Gấp'?0:1)||ord[a.e.status]-ord[b.e.status]||(b.e.days??0)-(a.e.days??0));
+ const R=PE.filter(p=>(!q||[p.ten,p.hm,p.phong].join(' ').toLowerCase().includes(q))&&(!fk||p.khoi===fk)&&(!fph||p.phong===fph)&&(!fs.length||fs.includes(p.e.status))).sort((a,b)=>(a.uuTien==='P0 Gấp'?0:1)-(b.uuTien==='P0 Gấp'?0:1)||ord[a.e.status]-ord[b.e.status]||(b.e.days??0)-(a.e.days??0));
  $('#poss').innerHTML=R.length?'<thead><tr><th>Vị trí</th><th>Khối · Phòng</th><th>Quản lý trực tiếp</th><th class="num">Cần</th><th class="num">CV</th><th class="num">Phỏng vấn</th><th class="num">Thư mời</th><th class="num">Nhận việc</th><th class="num">Ngày đã mở</th><th>Ưu tiên</th><th>Tình trạng</th></tr></thead><tbody>'+R.map(p=>`<tr class="click" data-pid="${p.id}"><td><b>${esc(p.ten)}</b>${p.cap?' <span class="note">'+esc(p.cap)+'</span>':''}</td><td>${esc(p.khoi)}${p.phong?' · '+esc(p.phong):''}</td><td>${esc(p.hm)}</td><td class="num">${p.e.need}</td><td class="num">${p.e.cv}</td><td class="num">${p.e.pv}</td><td class="num">${p.e.thu}</td><td class="num">${p.e.hired}${p.e.upcoming?' +'+p.e.upcoming:''}</td><td class="num">${p.e.days??''}</td><td>${p.uuTien==='P0 Gấp'?'<span class="tag p0">P0 Gấp</span>':esc(p.uuTien)}</td><td>${tagPos(p.e.status)}</td></tr>`).join('')+'</tbody>':`<tbody><tr><td class="empty" data-l="">${P.length?'Không có vị trí khớp bộ lọc.':'Chưa có vị trí nào.'}</td></tr></tbody>`;
 }
 function renderSla(){
@@ -539,7 +550,7 @@ bd.addEventListener('drop',ev=>{const c=ev.target.closest('.col');if(!c)return;e
 bd.addEventListener('click',ev=>{const b=ev.target.closest('[data-next]');if(b){ev.stopPropagation();const c=C.find(x=>x.id===b.dataset.next);if(c)moveTo(c.id);return}const k=ev.target.closest('.kc');if(k)openCand(k.dataset.id)});
 bd.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.classList.contains('kc'))openCand(ev.target.dataset.id)});
 $('#monthMode').addEventListener('change',()=>renderAll());
-['#qp','#fKhoi','#fPStatus'].forEach(s=>$(s).addEventListener('input',()=>renderPoss()));
+['#qp','#fKhoi','#fPhong'].forEach(s=>$(s).addEventListener('input',()=>renderPoss()));msInit('#fPStatus','Mọi tình trạng',()=>renderPoss());
 $('#addCand').onclick=()=>openCand(null);$('#addPos').onclick=()=>openPos(null);
 document.addEventListener('click',ev=>{const tr=ev.target.closest('tr.click');if(!tr)return;if(tr.dataset.id)openCand(tr.dataset.id);else if(tr.dataset.pid)openPos(tr.dataset.pid)});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const tr=ev.target.closest&&ev.target.closest('tr.click');if(tr)tr.click()}});
